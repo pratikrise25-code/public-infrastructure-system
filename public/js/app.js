@@ -15,8 +15,14 @@ const App = {
   },
   assets: [],
   locations: [],
+  myComplaintsCache: [],
+  lastTrackedComplaint: null,
+  lastTrackedNotFoundQuery: null,
 
   init() {
+    if (window.I18n) {
+      window.I18n.init();
+    }
     this.initTheme();
     this.setupTabs();
     this.setupModals();
@@ -55,7 +61,25 @@ const App = {
   toggleTheme() {
     const isDark = document.body.classList.toggle('dark-mode');
     localStorage.setItem('nagardristi_theme', isDark ? 'dark' : 'light');
-    this.showToast(isDark ? '🌙 Dark Mode Activated' : '☀️ Light Mode Activated', 'info');
+    const msg = isDark ? `🌙 ${I18n.t('session.darkActivated')}` : `☀️ ${I18n.t('session.lightActivated')}`;
+    this.showToast(msg, 'info');
+  },
+
+  refreshLanguageUI() {
+    if (!window.I18n) return;
+    if (this.currentUser) {
+      this.updateUserDisplay(this.currentUser);
+    }
+    if (this.locations && this.locations.length > 0) {
+      this.populateLocationDropdowns();
+    }
+    this.renderMyComplaints(this.myComplaintsCache || []);
+    this.filterMyComplaints();
+    if (this.lastTrackedComplaint) {
+      this.renderTrackedComplaint(this.lastTrackedComplaint);
+    } else if (this.lastTrackedNotFoundQuery) {
+      this.renderTrackNotFound(this.lastTrackedNotFoundQuery);
+    }
   },
 
   getAuthHeaders() {
@@ -92,21 +116,21 @@ const App = {
 
       const json = await res.json();
       if (!res.ok || !json.success) {
-        throw new Error(json.error || 'Invalid NagarDristi AI Coordinator credentials.');
+        throw new Error(I18n.translateServerMessage(json.error) || I18n.translateServerMessage('Invalid NagarDristi AI Coordinator credentials.'));
       }
 
       this.closeModals();
       this.setCurrentUser(json.user);
-      this.showToast('Authentication Successful! Welcome, Coordinator Pratik Raj.', 'success');
+      this.showToast(I18n.t('toast.authSuccess'), 'success');
       this.switchTab('admin-tab');
     } catch (err) {
-      this.showToast(err.message, 'error');
+      this.showToast(I18n.translateServerMessage(err.message), 'error');
     }
   },
 
   logoutOfficer() {
     this.switchUser(4);
-    this.showToast('Logged out from NagarDristi AI Coordinator portal. Returned to Citizen mode.', 'info');
+    this.showToast(I18n.t('toast.loggedOutOfficer'), 'info');
     this.switchTab('home-tab');
   },
 
@@ -177,15 +201,15 @@ const App = {
 
       const json = await res.json();
       if (!res.ok || !json.success) {
-        throw new Error(json.error || 'Failed to register account');
+        throw new Error(I18n.translateServerMessage(json.error) || I18n.translateServerMessage('Failed to register account'));
       }
 
       this.closeModals();
       this.setCurrentUser(json.user);
-      this.showToast(`Welcome, ${json.user.name}! Your complaint counter starts at 0.`, 'success');
+      this.showToast(I18n.t('toast.welcomeUser', { name: json.user.name }), 'success');
       this.switchTab('home-tab');
     } catch (err) {
-      this.showToast(err.message, 'error');
+      this.showToast(I18n.translateServerMessage(err.message), 'error');
     }
   },
 
@@ -230,18 +254,20 @@ const App = {
     }
   },
 
-  setCurrentUser(user) {
-    this.currentUser = user;
-    localStorage.setItem('civic_user', JSON.stringify(user));
+  updateUserDisplay(user) {
+    const isAdmin = user.role === 'admin';
+    const displayName = user.name === 'Public Citizen' ? I18n.t('session.publicCitizen') : user.name;
 
     // Update UI Elements
     const nameEl = document.getElementById('current-user-name');
+    const roleLabelEl = document.getElementById('current-user-role-label');
     const counterEl = document.getElementById('current-user-counter');
     const iconEl = document.getElementById('current-user-icon');
 
-    if (nameEl) nameEl.textContent = user.name;
-    if (counterEl) counterEl.textContent = `${user.complaintCount} Reports`;
-    if (iconEl) iconEl.textContent = user.role === 'admin' ? '🛡️' : '👤';
+    if (nameEl) nameEl.textContent = displayName;
+    if (roleLabelEl) roleLabelEl.textContent = isAdmin ? I18n.t('session.roleAdminBadge') : I18n.t('session.roleCitizenBadge');
+    if (counterEl) counterEl.textContent = `${user.complaintCount} ${I18n.t('session.reportsSuffix')}`;
+    if (iconEl) iconEl.textContent = isAdmin ? '🛡️' : '👤';
 
     // Update Profile Tab info
     const profName = document.getElementById('profile-name');
@@ -250,11 +276,15 @@ const App = {
     const profCount = document.getElementById('profile-count');
     const profRole = document.getElementById('profile-role');
 
-    if (profName) profName.textContent = user.name;
-    if (profEmail) profEmail.textContent = user.email || 'None';
-    if (profPhone) profPhone.textContent = user.phone || 'None';
+    if (profName) profName.textContent = displayName;
+    if (profEmail) profEmail.textContent = user.email || I18n.t('profile.none');
+    if (profPhone) profPhone.textContent = user.phone || I18n.t('profile.none');
     if (profCount) profCount.textContent = user.complaintCount;
-    if (profRole) profRole.textContent = user.role === 'admin' ? 'NagarDristi AI Coordinator' : 'Registered Public Citizen';
+    if (profRole) profRole.textContent = isAdmin ? I18n.t('profile.roleAdmin') : I18n.t('profile.roleCitizen');
+
+    // Update user header in My Complaints
+    const userHeaderName = document.getElementById('my-complaints-user-name');
+    if (userHeaderName) userHeaderName.textContent = displayName;
 
     // Update map counter badge
     const mapCountBadge = document.getElementById('my-map-reports-count');
@@ -262,15 +292,14 @@ const App = {
 
     const logoutBtn = document.getElementById('btn-logout-officer');
     if (logoutBtn) {
-      logoutBtn.style.display = user.role === 'admin' ? 'inline-flex' : 'none';
+      logoutBtn.style.display = isAdmin ? 'inline-flex' : 'none';
     }
     const officerSwitchBtn = document.getElementById('btn-switch-admin');
     if (officerSwitchBtn) {
-      officerSwitchBtn.style.display = user.role === 'admin' ? 'none' : 'inline-flex';
+      officerSwitchBtn.style.display = isAdmin ? 'none' : 'inline-flex';
     }
 
     // Toggle Citizen vs Admin Mode in UI
-    const isAdmin = user.role === 'admin';
     document.body.classList.toggle('admin-mode', isAdmin);
 
     document.querySelectorAll('.admin-only-tab').forEach(el => {
@@ -283,9 +312,9 @@ const App = {
 
     const portalLabel = document.getElementById('portal-mode-label');
     if (portalLabel) {
-      portalLabel.textContent = isAdmin 
-        ? 'NagarDristi AI Coordinator Panel' 
-        : 'Citizen Complaint & Infrastructure Portal';
+      portalLabel.textContent = isAdmin
+        ? I18n.t('header.subtitleAdmin')
+        : I18n.t('header.subtitleCitizen');
     }
 
     // Highlight user switcher button
@@ -295,6 +324,13 @@ const App = {
     } else {
       document.getElementById('btn-switch-citizen')?.classList.add('active');
     }
+  },
+
+  setCurrentUser(user) {
+    this.currentUser = user;
+    localStorage.setItem('civic_user', JSON.stringify(user));
+
+    this.updateUserDisplay(user);
 
     // Refresh data
     this.loadMyComplaints();
@@ -360,11 +396,11 @@ const App = {
     const selects = document.querySelectorAll('.location-select-dropdown');
     selects.forEach(select => {
       const currentVal = select.value;
-      select.innerHTML = '<option value="">-- Choose Street / Area / Ward --</option>';
+      select.innerHTML = `<option value="">${I18n.t('report.chooseWard')}</option>`;
       this.locations.forEach(l => {
         const opt = document.createElement('option');
         opt.value = l.id;
-        opt.textContent = `${l.name} (${l.ward_district})`;
+        opt.textContent = I18n.translateLocationLabel(l.id, l.name, l.ward_district);
         select.appendChild(opt);
       });
       if (currentVal) select.value = currentVal;
@@ -378,24 +414,29 @@ const App = {
 
     const rows = document.querySelectorAll('#my-complaints-tbody tr');
     rows.forEach(row => {
-      const text = row.textContent.toLowerCase();
-      const matchesSearch = !searchVal || text.includes(searchVal);
-      const matchesStatus = !statusVal || text.includes(statusVal.toLowerCase().replace('_', ' '));
-      const matchesPriority = !priorityVal || text.includes(priorityVal.toLowerCase());
-
-      if (matchesSearch && matchesStatus && matchesPriority) {
+      const rowStatus = row.getAttribute('data-status');
+      // Keep empty state row visible when there are no filterable data rows
+      if (!rowStatus) {
         row.style.display = '';
-      } else {
-        row.style.display = 'none';
+        return;
       }
+      const rowPriority = row.getAttribute('data-priority') || '';
+      const searchCorpus = (row.getAttribute('data-search') || row.textContent).toLowerCase();
+      const matchesSearch = !searchVal || searchCorpus.includes(searchVal);
+      const matchesStatus = !statusVal || rowStatus === statusVal;
+      const matchesPriority = !priorityVal || rowPriority === priorityVal;
+
+      row.style.display = (matchesSearch && matchesStatus && matchesPriority) ? '' : 'none';
     });
   },
 
   async loadMyComplaints() {
-    const tbody = document.getElementById('my-complaints-tbody');
-    const container = document.getElementById('my-complaints-list');
     const userHeaderName = document.getElementById('my-complaints-user-name');
-    if (userHeaderName) userHeaderName.textContent = this.currentUser.name;
+    if (userHeaderName) {
+      userHeaderName.textContent = this.currentUser.name === 'Public Citizen'
+        ? I18n.t('session.publicCitizen')
+        : this.currentUser.name;
+    }
 
     try {
       const res = await fetch(`/api/complaints?userId=${this.currentUser.id}&userOnly=true`, {
@@ -405,165 +446,183 @@ const App = {
       if (!json.success) return;
 
       const complaints = json.data || [];
-
-      // Update counters
-      const totalCount = complaints.length;
-      this.currentUser.complaintCount = totalCount;
-      const counterEl = document.getElementById('current-user-counter');
-      if (counterEl) counterEl.textContent = `${totalCount} Reports`;
-
-      const mapCountBadge = document.getElementById('my-map-reports-count');
-      if (mapCountBadge) mapCountBadge.textContent = totalCount;
-
-      const homeStatReports = document.getElementById('home-stat-my-reports');
-      if (homeStatReports) homeStatReports.textContent = totalCount;
-
-      const homeStatMap = document.getElementById('home-stat-map-count');
-      if (homeStatMap) homeStatMap.textContent = totalCount;
-
-      const inProg = complaints.filter(c => c.status === 'ASSIGNED' || c.status === 'IN_PROGRESS').length;
-      const comp = complaints.filter(c => c.status === 'COMPLETED').length;
-
-      const inProgEl = document.getElementById('home-stat-in-progress');
-      if (inProgEl) inProgEl.textContent = inProg;
-
-      const compEl = document.getElementById('home-stat-completed');
-      if (compEl) compEl.textContent = comp;
-
-      if (tbody) {
-        if (complaints.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 2rem; color: var(--text-dim);">No complaints recorded yet. Click "Report New Issue" to file a complaint.</td></tr>';
-        } else {
-          tbody.innerHTML = complaints.map(c => {
-            return `
-              <tr>
-                <td><strong>#${c.complaint_number}</strong></td>
-                <td>
-                  <img src="${c.image_url || '/assets/sample-pothole.jpg'}" alt="photo" style="width: 48px; height: 36px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border-color);">
-                </td>
-                <td>
-                  <div style="font-weight: 700; color: var(--civic-dark);">${App.getIssueEmoji(c.issue_type)} ${c.issue_type}</div>
-                  <div style="font-size: 0.75rem; color: var(--text-dim);">${c.department}</div>
-                </td>
-                <td>
-                  <span class="badge-severity ${c.severity}">${c.severity}</span>
-                </td>
-                <td>
-                  <div style="font-size: 0.85rem;">${c.location_name || 'Corridor'}</div>
-                  <div style="font-size: 0.72rem; color: var(--text-dim);">${c.ward_district || 'District'}</div>
-                </td>
-                <td>
-                  <div style="font-size: 0.8rem; color: var(--text-dim);">${App.formatDate(c.reported_at)}</div>
-                </td>
-                <td>
-                  <span class="badge-status ${c.status}">${c.status.replace('_', ' ')}</span>
-                </td>
-                <td>
-                  <button class="btn-action-sm" onclick="App.trackComplaint('${c.complaint_number}')">
-                    🔍 Track
-                  </button>
-                </td>
-              </tr>
-            `;
-          }).join('');
-        }
-      }
-
-      if (!container) return;
-
-      if (complaints.length === 0) {
-        container.innerHTML = `
-          <div class="empty-state-box">
-            <div class="empty-state-icon">📭</div>
-            <div class="empty-state-title">My Reports: 0</div>
-            <div class="empty-state-desc">
-              You haven't reported any public infrastructure defects yet. When you submit a complaint, it will appear here and on your private map.
-            </div>
-            <button type="button" class="btn-action-primary" onclick="App.switchTab('detection-tab')" style="display: inline-flex; align-items: center; gap: 8px;">
-              <span>📸</span> Report Your First Issue
-            </button>
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = complaints.map(c => {
-        const isReported = true;
-        const isAssigned = c.status === 'ASSIGNED' || c.status === 'IN_PROGRESS' || c.status === 'COMPLETED';
-        const isInProgress = c.status === 'IN_PROGRESS' || c.status === 'COMPLETED';
-        const isCompleted = c.status === 'COMPLETED';
-
-        const priorityLabel = c.priority_level || 'MEDIUM';
-
-        return `
-          <div class="complaint-citizen-card">
-            <div class="complaint-card-header">
-              <div>
-                <div class="complaint-card-title">
-                  <span>${this.getIssueEmoji(c.issue_type)}</span>
-                  <span>${c.issue_type}</span>
-                  <span class="badge-severity ${priorityLabel}" style="font-size: 0.72rem;">${priorityLabel}</span>
-                  <span class="ai-assisted-tag" style="font-size: 0.68rem;">AI-Assisted</span>
-                </div>
-                <div class="complaint-card-meta">
-                  Ticket #${c.complaint_number} • Reported on ${this.formatDate(c.reported_at)} • 📍 ${c.location_name || 'Civic Area'}
-                </div>
-              </div>
-              <div>
-                <span class="badge-status ${c.status}">${c.status.replace('_', ' ')}</span>
-              </div>
-            </div>
-
-            <!-- Visual 4-Step Progress Tracker -->
-            <div class="workflow-tracker">
-              <div class="workflow-step-line"></div>
-              
-              <div class="workflow-step ${isReported ? (c.status === 'REPORTED' ? 'current' : 'completed') : ''}">
-                <div class="workflow-step-circle">1</div>
-                <div class="workflow-step-label">REPORTED</div>
-              </div>
-
-              <div class="workflow-step ${isAssigned ? (c.status === 'ASSIGNED' ? 'current' : 'completed') : ''}">
-                <div class="workflow-step-circle">2</div>
-                <div class="workflow-step-label">ASSIGNED</div>
-              </div>
-
-              <div class="workflow-step ${isInProgress ? (c.status === 'IN_PROGRESS' ? 'current' : 'completed') : ''}">
-                <div class="workflow-step-circle">3</div>
-                <div class="workflow-step-label">IN PROGRESS</div>
-              </div>
-
-              <div class="workflow-step ${isCompleted ? 'completed current' : ''}">
-                <div class="workflow-step-circle">✓</div>
-                <div class="workflow-step-label">COMPLETED</div>
-              </div>
-            </div>
-
-            <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; background: rgba(0,0,0,0.25); padding: 8px 12px; border-radius: var(--radius-sm);">
-              <strong>Description:</strong> ${c.description || 'Public infrastructure issue reported.'}
-            </div>
-
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px; flex-wrap: wrap; gap: 8px;">
-              <div style="font-size: 0.78rem; color: var(--text-dim);">
-                ${c.team_name ? `Assigned Crew: <strong>${c.team_name}</strong>` : 'Awaiting maintenance crew assignment'}
-              </div>
-              <button class="btn-action-sm" onclick="App.trackComplaint('${c.complaint_number}')">
-                <span>🔍</span> Track Full Details
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
+      this.myComplaintsCache = complaints;
+      this.renderMyComplaints(complaints);
+      this.filterMyComplaints();
     } catch (err) {
       console.error('Failed to load my complaints:', err);
     }
   },
 
+  renderMyComplaints(complaints) {
+    const tbody = document.getElementById('my-complaints-tbody');
+    const container = document.getElementById('my-complaints-list');
+
+    // Update counters
+    const totalCount = complaints.length;
+    this.currentUser.complaintCount = totalCount;
+    const counterEl = document.getElementById('current-user-counter');
+    if (counterEl) counterEl.textContent = `${totalCount} ${I18n.t('session.reportsSuffix')}`;
+
+    const mapCountBadge = document.getElementById('my-map-reports-count');
+    if (mapCountBadge) mapCountBadge.textContent = totalCount;
+
+    const homeStatReports = document.getElementById('home-stat-my-reports');
+    if (homeStatReports) homeStatReports.textContent = totalCount;
+
+    const homeStatMap = document.getElementById('home-stat-map-count');
+    if (homeStatMap) homeStatMap.textContent = totalCount;
+
+    const inProg = complaints.filter(c => c.status === 'ASSIGNED' || c.status === 'IN_PROGRESS').length;
+    const comp = complaints.filter(c => c.status === 'COMPLETED').length;
+
+    const inProgEl = document.getElementById('home-stat-in-progress');
+    if (inProgEl) inProgEl.textContent = inProg;
+
+    const compEl = document.getElementById('home-stat-completed');
+    if (compEl) compEl.textContent = comp;
+
+    if (tbody) {
+      if (complaints.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; padding: 2rem; color: var(--text-dim);">${I18n.t('myComplaints.emptyTable')}</td></tr>`;
+      } else {
+        tbody.innerHTML = complaints.map(c => {
+          const priorityLevel = c.priority_level || 'MEDIUM';
+          const issueText = I18n.translateIssue(c.issue_type);
+          const deptText = I18n.translateDepartment(c.department);
+          const sevText = I18n.translateSeverity(c.severity);
+          const statusText = I18n.translateStatus(c.status);
+          const locName = I18n.translateLocationLabel(c.location_id, c.location_name || 'Corridor');
+          const wardName = I18n.isKannada() ? I18n.translateLocationLabel(null, c.ward_district || 'District') : (c.ward_district || 'District');
+          const searchStr = `${c.complaint_number} ${c.issue_type} ${issueText} ${c.department} ${deptText} ${c.location_name || ''} ${locName} ${c.ward_district || ''}`.replace(/"/g, '&quot;');
+
+          return `
+            <tr data-status="${c.status}" data-priority="${priorityLevel}" data-search="${searchStr}">
+              <td><strong>#${c.complaint_number}</strong></td>
+              <td>
+                <img src="${c.image_url || '/assets/sample-pothole.jpg'}" alt="photo" style="width: 48px; height: 36px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border-color);">
+              </td>
+              <td>
+                <div style="font-weight: 700; color: var(--civic-dark);">${App.getIssueEmoji(c.issue_type)} ${issueText}</div>
+                <div style="font-size: 0.75rem; color: var(--text-dim);">${deptText}</div>
+              </td>
+              <td>
+                <span class="badge-severity ${c.severity}">${sevText}</span>
+              </td>
+              <td>
+                <div style="font-size: 0.85rem;">${locName}</div>
+                <div style="font-size: 0.72rem; color: var(--text-dim);">${wardName}</div>
+              </td>
+              <td>
+                <div style="font-size: 0.8rem; color: var(--text-dim);">${App.formatDate(c.reported_at)}</div>
+              </td>
+              <td>
+                <span class="badge-status ${c.status}">${statusText}</span>
+              </td>
+              <td>
+                <button class="btn-action-sm" onclick="App.trackComplaint('${c.complaint_number}')">
+                  ${I18n.t('common.track')}
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    if (!container) return;
+
+    if (complaints.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state-box">
+          <div class="empty-state-icon">📭</div>
+          <div class="empty-state-title">${I18n.t('myComplaints.emptyTitle')}</div>
+          <div class="empty-state-desc">
+            ${I18n.t('myComplaints.emptyDesc')}
+          </div>
+          <button type="button" class="btn-action-primary" onclick="App.switchTab('detection-tab')" style="display: inline-flex; align-items: center; gap: 8px;">
+            <span>📸</span> ${I18n.t('myComplaints.reportFirst')}
+          </button>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = complaints.map(c => {
+      const isReported = true;
+      const isAssigned = c.status === 'ASSIGNED' || c.status === 'IN_PROGRESS' || c.status === 'COMPLETED';
+      const isInProgress = c.status === 'IN_PROGRESS' || c.status === 'COMPLETED';
+      const isCompleted = c.status === 'COMPLETED';
+
+      const priorityLabel = c.priority_level || 'MEDIUM';
+      const issueText = I18n.translateIssue(c.issue_type);
+      const locText = I18n.translateLocationLabel(c.location_id, c.location_name || 'Civic Area');
+
+      return `
+        <div class="complaint-citizen-card">
+          <div class="complaint-card-header">
+            <div>
+              <div class="complaint-card-title">
+                <span>${this.getIssueEmoji(c.issue_type)}</span>
+                <span>${issueText}</span>
+                <span class="badge-severity ${priorityLabel}" style="font-size: 0.72rem;">${I18n.translatePriority(priorityLabel)}</span>
+                <span class="ai-assisted-tag" style="font-size: 0.68rem;">${I18n.t('header.badgeAiAssisted')}</span>
+              </div>
+              <div class="complaint-card-meta">
+                ${I18n.t('table.ticket')}${c.complaint_number} • ${I18n.t('track.reportedOnPrefix')} ${this.formatDate(c.reported_at)} • 📍 ${locText}
+              </div>
+            </div>
+            <div>
+              <span class="badge-status ${c.status}">${I18n.translateStatus(c.status)}</span>
+            </div>
+          </div>
+
+          <!-- Visual 4-Step Progress Tracker -->
+          <div class="workflow-tracker">
+            <div class="workflow-step-line"></div>
+            
+            <div class="workflow-step ${isReported ? (c.status === 'REPORTED' ? 'current' : 'completed') : ''}">
+              <div class="workflow-step-circle">1</div>
+              <div class="workflow-step-label">${I18n.translateStatus('REPORTED')}</div>
+            </div>
+
+            <div class="workflow-step ${isAssigned ? (c.status === 'ASSIGNED' ? 'current' : 'completed') : ''}">
+              <div class="workflow-step-circle">2</div>
+              <div class="workflow-step-label">${I18n.translateStatus('ASSIGNED')}</div>
+            </div>
+
+            <div class="workflow-step ${isInProgress ? (c.status === 'IN_PROGRESS' ? 'current' : 'completed') : ''}">
+              <div class="workflow-step-circle">3</div>
+              <div class="workflow-step-label">${I18n.translateStatus('IN_PROGRESS')}</div>
+            </div>
+
+            <div class="workflow-step ${isCompleted ? 'completed current' : ''}">
+              <div class="workflow-step-circle">✓</div>
+              <div class="workflow-step-label">${I18n.translateStatus('COMPLETED')}</div>
+            </div>
+          </div>
+
+          <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; background: rgba(0,0,0,0.25); padding: 8px 12px; border-radius: var(--radius-sm);">
+            <strong>${I18n.t('myComplaints.descriptionPrefix')}</strong> ${c.description || I18n.translateAiExplanation(c.issue_type, '')}
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px; flex-wrap: wrap; gap: 8px;">
+            <div style="font-size: 0.78rem; color: var(--text-dim);">
+              ${c.team_name ? `${I18n.t('myComplaints.assignedCrew')} <strong>${I18n.translateTeam(c.team_name)}</strong>` : I18n.t('myComplaints.awaitingCrew')}
+            </div>
+            <button class="btn-action-sm" onclick="App.trackComplaint('${c.complaint_number}')">
+              <span>🔍</span> ${I18n.t('myComplaints.trackFullDetails')}
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  },
+
   async trackComplaintFromInput() {
     const input = document.getElementById('track-ticket-input');
     if (!input || !input.value.trim()) {
-      this.showToast('Please enter a complaint ticket number.', 'warning');
+      this.showToast(I18n.t('toast.enterTicket'), 'warning');
       return;
     }
     await this.trackComplaint(input.value.trim());
@@ -575,10 +634,130 @@ const App = {
     const input = document.getElementById('track-input');
     const val = (input?.value || '').trim();
     if (!val) {
-      this.showToast('Please enter a complaint ticket number.', 'warning');
+      this.showToast(I18n.t('toast.enterTicket'), 'warning');
       return;
     }
     this.trackComplaint(val);
+  },
+
+  renderTrackNotFound(ticketOrId) {
+    const container = document.getElementById('track-result-container');
+    if (!container) return;
+    container.innerHTML = `
+      <div class="empty-state-box">
+        <div class="empty-state-icon">❓</div>
+        <div class="empty-state-title">${I18n.t('track.notFoundTitle')}</div>
+        <div class="empty-state-desc">${I18n.t('track.notFoundDesc', { ticket: ticketOrId })}</div>
+      </div>
+    `;
+  },
+
+  renderTrackedComplaint(c) {
+    const container = document.getElementById('track-result-container');
+    if (!container) return;
+
+    const isReported = true;
+    const isAssigned = c.status === 'ASSIGNED' || c.status === 'IN_PROGRESS' || c.status === 'COMPLETED';
+    const isInProgress = c.status === 'IN_PROGRESS' || c.status === 'COMPLETED';
+    const isCompleted = c.status === 'COMPLETED';
+    const priorityLevel = c.priority_level || 'MEDIUM';
+
+    container.innerHTML = `
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <div class="card-header">
+          <div>
+            <div style="font-size: 1.25rem; font-weight: 800; color: var(--civic-dark);">
+              ${this.getIssueEmoji(c.issue_type)} ${I18n.translateIssue(c.issue_type)}
+            </div>
+            <div style="font-size: 0.8rem; color: var(--text-dim); margin-top: 4px;">
+              ${I18n.t('table.ticket')}${c.complaint_number} • ${I18n.t('track.reportedOnPrefix')} ${this.formatDate(c.reported_at)}
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <span class="badge-severity ${priorityLevel}">${I18n.translatePriority(priorityLevel)} ${I18n.t('track.prioritySuffix')}</span>
+            <span class="ai-assisted-tag">${I18n.t('header.badgeAiAssisted')}</span>
+            <span class="badge-status ${c.status}">${I18n.translateStatus(c.status)}</span>
+          </div>
+        </div>
+
+        <!-- Progress Stepper -->
+        <div class="workflow-tracker" style="margin: 1.5rem 0;">
+          <div class="workflow-step-line"></div>
+          
+          <div class="workflow-step ${isReported ? (c.status === 'REPORTED' ? 'current' : 'completed') : ''}">
+            <div class="workflow-step-circle">1</div>
+            <div class="workflow-step-label">${I18n.translateStatus('REPORTED')}</div>
+          </div>
+
+          <div class="workflow-step ${isAssigned ? (c.status === 'ASSIGNED' ? 'current' : 'completed') : ''}">
+            <div class="workflow-step-circle">2</div>
+            <div class="workflow-step-label">${I18n.translateStatus('ASSIGNED')}</div>
+          </div>
+
+          <div class="workflow-step ${isInProgress ? (c.status === 'IN_PROGRESS' ? 'current' : 'completed') : ''}">
+            <div class="workflow-step-circle">3</div>
+            <div class="workflow-step-label">${I18n.translateStatus('IN_PROGRESS')}</div>
+          </div>
+
+          <div class="workflow-step ${isCompleted ? 'completed current' : ''}">
+            <div class="workflow-step-circle">✓</div>
+            <div class="workflow-step-label">${I18n.translateStatus('COMPLETED')}</div>
+          </div>
+        </div>
+
+        <!-- Details Grid -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1rem 0;">
+          <div style="background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+            <div style="font-size: 0.72rem; color: var(--text-dim);">${I18n.t('table.location')}</div>
+            <div style="font-weight: 600; color: #fff; margin-top: 4px;">${I18n.translateLocationLabel(c.location_id, c.location_name || 'Civic Area', c.ward_district || 'District')}</div>
+          </div>
+
+          <div style="background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+            <div style="font-size: 0.72rem; color: var(--text-dim);">${I18n.t('track.assignedCrew')}</div>
+            <div style="font-weight: 600; color: #fff; margin-top: 4px;">${c.team_name ? I18n.translateTeam(c.team_name) : I18n.t('track.notDispatched')}</div>
+          </div>
+
+          <div style="background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+            <div style="font-size: 0.72rem; color: var(--text-dim);">${I18n.t('track.scheduledDate')}</div>
+            <div style="font-weight: 600; color: #fff; margin-top: 4px;">${c.scheduled_date || I18n.t('track.standardQueue')}</div>
+          </div>
+        </div>
+
+        <!-- Initial Image vs Completion Image (AI Before / After) -->
+        ${c.images && c.images.length > 0 ? `
+          <div style="margin-top: 1.25rem;">
+            <h4 style="font-size: 0.95rem; color: var(--civic-dark); margin-bottom: 8px;">${I18n.t('track.inspectionImagery')}</h4>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;">
+              ${c.images.map(img => `
+                <div style="background: #000; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--border-color);">
+                  <img src="${img.file_path}" alt="${img.image_type}" style="width: 100%; height: 180px; object-fit: cover;">
+                  <div style="padding: 8px; font-size: 0.75rem; color: var(--text-muted); display: flex; justify-content: space-between;">
+                    <span>${I18n.translateImageType(img.image_type)}</span>
+                    <span>${App.formatDate(img.uploaded_at)}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- Maintenance History Notes if Completed -->
+        ${c.history && c.history.length > 0 ? `
+          <div style="margin-top: 1.25rem; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: var(--radius-sm); padding: 1rem;">
+            <div style="font-weight: 700; color: var(--success); font-size: 0.9rem; margin-bottom: 4px;">
+              ${I18n.t('track.restorationCompleted')}
+            </div>
+            <div style="font-size: 0.85rem; color: var(--text-muted);">
+              ${I18n.t('track.actionTaken')} ${c.history[0].action_taken}
+            </div>
+            <div style="font-size: 0.75rem; color: var(--text-dim); margin-top: 6px;">
+              ${I18n.t('track.certifiedBy')} ${c.history[0].performed_by} ${I18n.t('track.onDate')} ${App.formatDate(c.history[0].completed_at)}
+            </div>
+          </div>
+        ` : ''}
+
+      </div>
+    `;
   },
 
   async trackComplaint(ticketOrId) {
@@ -587,127 +766,25 @@ const App = {
     if (!container) return;
 
     container.style.display = 'block';
-    container.innerHTML = '<div style="text-align:center; padding: 2rem; color: var(--text-muted);">Fetching complaint history...</div>';
+    container.innerHTML = `<div style="text-align:center; padding: 2rem; color: var(--text-muted);">${I18n.t('track.loading')}</div>`;
 
     try {
       const res = await fetch(`/api/complaints/${ticketOrId}`);
       const json = await res.json();
 
       if (!res.ok || !json.success) {
-        container.innerHTML = `
-          <div class="empty-state-box">
-            <div class="empty-state-icon">❓</div>
-            <div class="empty-state-title">Complaint Not Found</div>
-            <div class="empty-state-desc">No complaint matching "${ticketOrId}" was found in the municipal registry.</div>
-          </div>
-        `;
+        this.lastTrackedComplaint = null;
+        this.lastTrackedNotFoundQuery = ticketOrId;
+        this.renderTrackNotFound(ticketOrId);
         return;
       }
 
-      const c = json.data;
-      const isReported = true;
-      const isAssigned = c.status === 'ASSIGNED' || c.status === 'IN_PROGRESS' || c.status === 'COMPLETED';
-      const isInProgress = c.status === 'IN_PROGRESS' || c.status === 'COMPLETED';
-      const isCompleted = c.status === 'COMPLETED';
-
-      container.innerHTML = `
-        <div class="card" style="margin-bottom: 1.5rem;">
-          <div class="card-header">
-            <div>
-              <div style="font-size: 1.25rem; font-weight: 800; color: #fff;">
-                ${this.getIssueEmoji(c.issue_type)} ${c.issue_type}
-              </div>
-              <div style="font-size: 0.8rem; color: var(--text-dim); margin-top: 4px;">
-                Ticket #${c.complaint_number} • Reported on ${this.formatDate(c.reported_at)}
-              </div>
-            </div>
-            <div style="display: flex; gap: 8px; align-items: center;">
-              <span class="badge-severity ${c.priority_level || 'MEDIUM'}">${c.priority_level || 'MEDIUM'} PRIORITY</span>
-              <span class="ai-assisted-tag">AI-Assisted</span>
-              <span class="badge-status ${c.status}">${c.status}</span>
-            </div>
-          </div>
-
-          <!-- Progress Stepper -->
-          <div class="workflow-tracker" style="margin: 1.5rem 0;">
-            <div class="workflow-step-line"></div>
-            
-            <div class="workflow-step ${isReported ? (c.status === 'REPORTED' ? 'current' : 'completed') : ''}">
-              <div class="workflow-step-circle">1</div>
-              <div class="workflow-step-label">REPORTED</div>
-            </div>
-
-            <div class="workflow-step ${isAssigned ? (c.status === 'ASSIGNED' ? 'current' : 'completed') : ''}">
-              <div class="workflow-step-circle">2</div>
-              <div class="workflow-step-label">ASSIGNED</div>
-            </div>
-
-            <div class="workflow-step ${isInProgress ? (c.status === 'IN_PROGRESS' ? 'current' : 'completed') : ''}">
-              <div class="workflow-step-circle">3</div>
-              <div class="workflow-step-label">IN PROGRESS</div>
-            </div>
-
-            <div class="workflow-step ${isCompleted ? 'completed current' : ''}">
-              <div class="workflow-step-circle">✓</div>
-              <div class="workflow-step-label">COMPLETED</div>
-            </div>
-          </div>
-
-          <!-- Details Grid -->
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1rem 0;">
-            <div style="background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-              <div style="font-size: 0.72rem; color: var(--text-dim);">Location</div>
-              <div style="font-weight: 600; color: #fff; margin-top: 4px;">${c.location_name || 'Civic Area'} (${c.ward_district || 'District'})</div>
-            </div>
-
-            <div style="background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-              <div style="font-size: 0.72rem; color: var(--text-dim);">Assigned Maintenance Crew</div>
-              <div style="font-weight: 600; color: #fff; margin-top: 4px;">${c.team_name || 'Not yet dispatched'}</div>
-            </div>
-
-            <div style="background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-              <div style="font-size: 0.72rem; color: var(--text-dim);">Scheduled Date</div>
-              <div style="font-weight: 600; color: #fff; margin-top: 4px;">${c.scheduled_date || 'Standard operational queue'}</div>
-            </div>
-          </div>
-
-          <!-- Initial Image vs Completion Image (AI Before / After) -->
-          ${c.images && c.images.length > 0 ? `
-            <div style="margin-top: 1.25rem;">
-              <h4 style="font-size: 0.95rem; color: #fff; margin-bottom: 8px;">Inspection Imagery</h4>
-              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;">
-                ${c.images.map(img => `
-                  <div style="background: #000; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--border-color);">
-                    <img src="${img.file_path}" alt="${img.image_type}" style="width: 100%; height: 180px; object-fit: cover;">
-                    <div style="padding: 8px; font-size: 0.75rem; color: var(--text-muted); display: flex; justify-content: space-between;">
-                      <span>${img.image_type.replace('_', ' ')}</span>
-                      <span>${App.formatDate(img.uploaded_at)}</span>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          ` : ''}
-
-          <!-- Maintenance History Notes if Completed -->
-          ${c.history && c.history.length > 0 ? `
-            <div style="margin-top: 1.25rem; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: var(--radius-sm); padding: 1rem;">
-              <div style="font-weight: 700; color: var(--success); font-size: 0.9rem; margin-bottom: 4px;">
-                ✅ Certified Restoration Completed
-              </div>
-              <div style="font-size: 0.85rem; color: var(--text-muted);">
-                Action Taken: ${c.history[0].action_taken}
-              </div>
-              <div style="font-size: 0.75rem; color: var(--text-dim); margin-top: 6px;">
-                Certified by: ${c.history[0].performed_by} on ${App.formatDate(c.history[0].completed_at)}
-              </div>
-            </div>
-          ` : ''}
-
-        </div>
-      `;
+      this.lastTrackedNotFoundQuery = null;
+      this.lastTrackedComplaint = json.data;
+      this.renderTrackedComplaint(json.data);
     } catch (err) {
-      container.innerHTML = `<div class="empty-state-box"><div class="empty-state-title">Error loading complaint details</div></div>`;
+      this.lastTrackedComplaint = null;
+      container.innerHTML = `<div class="empty-state-box"><div class="empty-state-title">${I18n.t('track.errorLoading')}</div></div>`;
     }
   },
 
@@ -727,6 +804,9 @@ const App = {
   },
 
   formatDate(dateStr) {
+    if (window.I18n) {
+      return window.I18n.formatDate(dateStr);
+    }
     if (!dateStr) return 'Recently';
     try {
       const d = new Date(dateStr);

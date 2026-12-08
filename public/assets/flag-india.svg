@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 24" width="24" height="16" role="img" aria-label="Flag of India">
+  <rect width="36" height="8" y="0" fill="#FF9933"/>
+  <rect width="36" height="8" y="8" fill="#FFFFFF"/>
+  <rect width="36" height="8" y="16" fill="#138808"/>
+  <circle cx="18" cy="12" r="3.2" fill="none" stroke="#000080" stroke-width="0.6"/>
+  <circle cx="18" cy="12" r="0.65" fill="#000080"/>
+  <g stroke="#000080" stroke-width="0.32">
+    <line x1="18" y1="8.8" x2="18" y2="15.2"/>
+    <line x1="14.8" y1="12" x2="21.2" y2="12"/>
+    <line x1="15.74" y1="9.74" x2="20.26" y2="14.26"/>
+    <line x1="20.26" y1="9.74" x2="15.74" y2="14.26"/>
+    <line x1="16.4" y1="9.23" x2="19.6" y2="14.77"/>
+    <line x1="19.6" y1="9.23" x2="16.4" y2="14.77"/>
+    <line x1="15.23" y1="10.4" x2="20.77" y2="13.6"/>
+    <line x1="20.77" y1="10.4" x2="15.23" y2="13.6"/>
+  </g>
+</svg>

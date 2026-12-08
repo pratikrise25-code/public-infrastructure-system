@@ -6,10 +6,10 @@
   <title>NagarDristi AI | Public Infrastructure Asset Monitoring & Maintenance</title>
   <meta name="description" content="NagarDristi AI — Public Infrastructure Asset Monitoring & Maintenance. Citizen reporting, AI defect detection, and maintenance tracking.">
   
-  <!-- Modern Clean Typography: Inter -->
+  <!-- Modern Clean Typography: Inter & Noto Sans Kannada -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
   <!-- Leaflet Map CSS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
@@ -24,41 +24,41 @@
   <div class="gov-topbar">
     <div class="gov-flag-badge">
       <div class="gov-flag-stripe"></div>
-      <span>NAGARDRISTI AI — PUBLIC INFRASTRUCTURE ASSET MONITORING & MAINTENANCE</span>
+      <span data-i18n="topbar.banner">NAGARDRISTI AI — PUBLIC INFRASTRUCTURE ASSET MONITORING & MAINTENANCE</span>
     </div>
-    <div>COMMUNITY CIVIC PLATFORM</div>
+    <div data-i18n="topbar.community">COMMUNITY CIVIC PLATFORM</div>
   </div>
 
   <!-- User Switcher & Session Bar -->
   <div class="user-switch-bar">
     <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-      <span style="color: var(--text-dim); font-size: 0.82rem;">Current Session:</span>
+      <span style="color: var(--text-dim); font-size: 0.82rem;" data-i18n="session.current">Current Session:</span>
       <div class="user-badge-current" id="current-user-badge">
         <span id="current-user-icon">👤</span>
         <span id="current-user-name">Public Citizen</span>
-        <span style="color: var(--text-dim); font-size: 0.78rem;" id="current-user-role-label">(Citizen)</span>
+        <span style="color: var(--text-dim); font-size: 0.78rem;" id="current-user-role-label" data-i18n="session.roleCitizenBadge">(Citizen)</span>
         <span class="counter-pill" id="current-user-counter" title="Your submitted complaints count">0 Reports</span>
       </div>
     </div>
 
     <!-- Account Actions: Citizen vs NagarDristi AI Coordinator -->
     <div class="user-switch-actions">
-      <button type="button" class="btn-quick-report" onclick="App.switchTab('detection-tab')" title="Quickly file an infrastructure report">
-        ⚡ Quick Report
+      <button type="button" class="btn-quick-report" onclick="App.switchTab('detection-tab')" title="Quickly file an infrastructure report" data-i18n-title="session.quickReportTitle">
+        <span>⚡</span> <span data-i18n="session.quickReport">Quick Report</span>
       </button>
       <button type="button" class="btn-user-switch" id="btn-switch-citizen" onclick="App.switchUser(4)">
-        👤 Citizen Portal
+        <span>👤</span> <span data-i18n="session.citizenPortal">Citizen Portal</span>
       </button>
       <button type="button" class="btn-user-switch btn-admin-switch" id="btn-switch-admin" onclick="App.openOfficerLoginModal()">
-        🛡️ NagarDristi AI Coordinator Login
+        <span>🛡️</span> <span data-i18n="session.coordinatorLogin">NagarDristi AI Coordinator Login</span>
       </button>
       <button type="button" class="btn-user-switch" id="btn-logout-officer" onclick="App.logoutOfficer()" style="display: none; background: #fef2f2; color: #dc2626; border-color: #fecaca;">
-        🚪 Logout (Citizen Mode)
+        <span>🚪</span> <span data-i18n="session.logoutCitizenMode">Logout (Citizen Mode)</span>
       </button>
       <button type="button" class="btn-user-switch" onclick="App.openRegisterModal()" style="border-style: dashed;">
-        📝 Register Citizen
+        <span>📝</span> <span data-i18n="session.registerCitizen">Register Citizen</span>
       </button>
-      <button type="button" class="btn-theme-toggle" id="theme-toggle-btn" onclick="App.toggleTheme()" title="Toggle Dark/Light Mode">
+      <button type="button" class="btn-theme-toggle" id="theme-toggle-btn" onclick="App.toggleTheme()" title="Toggle Dark/Light Mode" data-i18n-title="session.themeTitle">
         ☀️ / 🌙
       </button>
     </div>
@@ -72,9 +72,9 @@
         <div>
           <h1 class="brand-title">
             NagarDristi AI
-            <span class="brand-title-badge">AI-Assisted</span>
+            <span class="brand-title-badge" data-i18n="header.badgeAiAssisted">AI-Assisted</span>
           </h1>
-          <div class="brand-subtitle" id="portal-mode-label">Public Infrastructure Asset Monitoring & Maintenance</div>
+          <div class="brand-subtitle" id="portal-mode-label" data-i18n="header.subtitleDefault">Public Infrastructure Asset Monitoring & Maintenance</div>
         </div>
       </div>
 
@@ -82,42 +82,55 @@
       <nav class="citizen-nav-tabs" role="tablist">
         <!-- Citizen Navigation: Home | Report Issue | My Complaints | My Map | Track Status -->
         <button class="citizen-nav-btn active citizen-only-tab" data-tab="home-tab" id="nav-home-btn" role="tab">
-          <span>🏠</span> Home
+          <span>🏠</span> <span data-i18n="nav.home">Home</span>
         </button>
         <button class="citizen-nav-btn citizen-only-tab" data-tab="detection-tab" id="nav-detection-btn" role="tab">
-          <span>📸</span> Report Issue
+          <span>📸</span> <span data-i18n="nav.reportIssue">Report Issue</span>
         </button>
         <button class="citizen-nav-btn citizen-only-tab" data-tab="my-complaints-tab" id="nav-complaints-btn" role="tab">
-          <span>📋</span> My Complaints
+          <span>📋</span> <span data-i18n="nav.myComplaints">My Complaints</span>
         </button>
         <button class="citizen-nav-btn citizen-only-tab" data-tab="my-map-tab" id="nav-my-map-btn" role="tab">
-          <span>🗺️</span> My Map
+          <span>🗺️</span> <span data-i18n="nav.myMap">My Map</span>
         </button>
         <button class="citizen-nav-btn citizen-only-tab" data-tab="track-tab" id="nav-track-btn" role="tab">
-          <span>🔍</span> Track Status
+          <span>🔍</span> <span data-i18n="nav.trackStatus">Track Status</span>
         </button>
         <button class="citizen-nav-btn citizen-only-tab" data-tab="profile-tab" id="nav-profile-btn" role="tab">
-          <span>👤</span> Profile
+          <span>👤</span> <span data-i18n="nav.profile">Profile</span>
         </button>
 
         <!-- Admin Navigation (Visible in Admin Mode) -->
         <button class="citizen-nav-btn admin-only-tab" data-tab="admin-tab" id="nav-admin-btn" role="tab" style="display: none;">
-          <span>📊</span> Coordinator Dashboard
+          <span>📊</span> <span data-i18n="nav.dashboard">Coordinator Dashboard</span>
         </button>
         <button class="citizen-nav-btn admin-only-tab" data-tab="all-complaints-tab" id="nav-all-complaints-btn" role="tab" style="display: none;">
-          <span>📋</span> All Complaints
+          <span>📋</span> <span data-i18n="nav.allComplaints">All Complaints</span>
         </button>
         <button class="citizen-nav-btn" data-tab="city-map-tab" id="nav-city-map-btn" role="tab">
-          <span>🔥</span> Hotspot Map
+          <span>🔥</span> <span data-i18n="nav.hotspotMap">Hotspot Map</span>
         </button>
         <button class="citizen-nav-btn admin-only-tab" data-tab="assets-tab" id="nav-assets-btn" role="tab" style="display: none;">
-          <span>🏗️</span> Assets
+          <span>🏗️</span> <span data-i18n="nav.assets">Assets</span>
         </button>
       </nav>
 
-      <div class="system-status-indicator" title="NagarDristi AI system active">
-        <span>●</span>
-        <span id="ai-engine-status-text">System Active</span>
+      <div class="header-right-controls">
+        <div class="lang-switcher" id="lang-switcher" role="group" aria-label="Language Selection">
+          <button type="button" class="lang-btn active" id="lang-btn-en" onclick="I18n.setLanguage('en')" aria-pressed="true" title="Switch language to English">
+            <img src="assets/flag-india.svg" alt="Indian National Flag" class="lang-flag-icon">
+            <span>English</span>
+          </button>
+          <button type="button" class="lang-btn" id="lang-btn-kn" onclick="I18n.setLanguage('kn')" aria-pressed="false" title="ಭಾಷೆಯನ್ನು ಕನ್ನಡಕ್ಕೆ ಬದಲಾಯಿಸಿ">
+            <img src="assets/flag-karnataka.svg" alt="Kannada Flag" class="lang-flag-icon">
+            <span>ಕನ್ನಡ</span>
+          </button>
+        </div>
+
+        <div class="system-status-indicator" title="NagarDristi AI system active" data-i18n-title="header.systemTitle">
+          <span>●</span>
+          <span id="ai-engine-status-text" data-i18n="header.systemActive">System Active</span>
+        </div>
       </div>
     </div>
   </header>
@@ -132,28 +145,28 @@
       <!-- Big Hero Section with Vertical Moving Slogan (Requirement 7) -->
       <div class="gov-hero-wrapper">
         <div class="citizen-hero-card">
-          <h2 class="hero-title">Report a Public Infrastructure Problem</h2>
-          <p class="hero-subtitle">
+          <h2 class="hero-title" data-i18n="home.heroTitle">Report a Public Infrastructure Problem</h2>
+          <p class="hero-subtitle" data-i18n="home.heroSubtitle">
             Found a pothole, broken streetlight, road crack, water leak, damaged drainage, or broken footpath?
             Upload a photo to report it directly to public maintenance teams. We will track and resolve it.
           </p>
 
           <!-- One Prominent Large REPORT AN ISSUE button -->
           <button type="button" class="btn-hero-report" onclick="App.switchTab('detection-tab')">
-            <span>📸</span> REPORT AN ISSUE
+            <span>📸</span> <span data-i18n="home.heroBtn">REPORT AN ISSUE</span>
           </button>
         </div>
 
         <!-- Subtle Vertical Scrolling Slogan on Right Side (Requirement 7) -->
-        <div class="gov-slogan-sidebar" title="NagarDristi AI Civic Slogan">
+        <div class="gov-slogan-sidebar" title="NagarDristi AI Civic Slogan" data-i18n-title="home.sloganTitle">
           <div class="gov-slogan-track">
-            <span class="gov-slogan-text">“See the Problem. Report It. Fix It.”</span>
+            <span class="gov-slogan-text" data-i18n="home.slogan">“See the Problem. Report It. Fix It.”</span>
             <span class="gov-slogan-sep">•</span>
-            <span class="gov-slogan-text">“See the Problem. Report It. Fix It.”</span>
+            <span class="gov-slogan-text" data-i18n="home.slogan">“See the Problem. Report It. Fix It.”</span>
             <span class="gov-slogan-sep">•</span>
-            <span class="gov-slogan-text">“See the Problem. Report It. Fix It.”</span>
+            <span class="gov-slogan-text" data-i18n="home.slogan">“See the Problem. Report It. Fix It.”</span>
             <span class="gov-slogan-sep">•</span>
-            <span class="gov-slogan-text">“See the Problem. Report It. Fix It.”</span>
+            <span class="gov-slogan-text" data-i18n="home.slogan">“See the Problem. Report It. Fix It.”</span>
           </div>
         </div>
       </div>
@@ -161,9 +174,9 @@
       <!-- 🇮🇳 Message from the Hosts -->
       <section class="hosts-message-section">
         <div class="hosts-message-card">
-          <h3 class="hosts-message-title">🇮🇳 Message from the Hosts</h3>
-          <p class="hosts-message-text">“Your report can help make a difference. NagarDristi AI brings citizens and technology together to identify infrastructure issues, prioritize maintenance, and track their progress.”</p>
-          <div class="hosts-message-author">— Pratik Raj &amp; Meghana, Hosts 🇮🇳</div>
+          <h3 class="hosts-message-title">🇮🇳 <span data-i18n="hosts.title">Message from the Hosts</span></h3>
+          <p class="hosts-message-text" data-i18n="hosts.quote">“Your report can help make a difference. NagarDristi AI brings citizens and technology together to identify infrastructure issues, prioritize maintenance, and track their progress.”</p>
+          <div class="hosts-message-author"><span data-i18n="hosts.authors">— Pratik Raj &amp; Meghana, Hosts</span> 🇮🇳</div>
         </div>
       </section>
 
@@ -171,45 +184,45 @@
       <div class="stats-grid" style="margin-bottom: 2rem;">
         <div class="stat-card" style="cursor: pointer;" onclick="App.switchTab('my-complaints-tab')">
           <div class="stat-header">
-            <span class="stat-title">My Total Reports</span>
+            <span class="stat-title" data-i18n="stats.myTotalReports">My Total Reports</span>
             <div class="stat-icon blue"><span>📋</span></div>
           </div>
           <div class="stat-value" id="home-stat-my-reports">0</div>
           <div class="stat-footer">
-            <span class="stat-meta">Complaints submitted by you</span>
+            <span class="stat-meta" data-i18n="stats.myTotalReportsDesc">Complaints submitted by you</span>
           </div>
         </div>
 
         <div class="stat-card" style="cursor: pointer;" onclick="App.switchTab('my-complaints-tab')">
           <div class="stat-header">
-            <span class="stat-title">Under Maintenance</span>
+            <span class="stat-title" data-i18n="stats.underMaintenance">Under Maintenance</span>
             <div class="stat-icon amber"><span>⏳</span></div>
           </div>
           <div class="stat-value" id="home-stat-in-progress">0</div>
           <div class="stat-footer">
-            <span class="stat-meta">Assigned or in progress</span>
+            <span class="stat-meta" data-i18n="stats.underMaintenanceDesc">Assigned or in progress</span>
           </div>
         </div>
 
         <div class="stat-card" style="cursor: pointer;" onclick="App.switchTab('my-complaints-tab')">
           <div class="stat-header">
-            <span class="stat-title">Fixed & Completed</span>
+            <span class="stat-title" data-i18n="stats.fixedCompleted">Fixed &amp; Completed</span>
             <div class="stat-icon green"><span>✅</span></div>
           </div>
           <div class="stat-value" id="home-stat-completed">0</div>
           <div class="stat-footer">
-            <span class="stat-meta">Verified repaired by maintenance teams</span>
+            <span class="stat-meta" data-i18n="stats.fixedCompletedDesc">Verified repaired by maintenance teams</span>
           </div>
         </div>
 
         <div class="stat-card" style="cursor: pointer;" onclick="App.switchTab('my-map-tab')">
           <div class="stat-header">
-            <span class="stat-title">My Map Locations</span>
+            <span class="stat-title" data-i18n="stats.myMapLocations">My Map Locations</span>
             <div class="stat-icon cyan"><span>🗺️</span></div>
           </div>
           <div class="stat-value" id="home-stat-map-count">0</div>
           <div class="stat-footer">
-            <span class="stat-meta">Your personal reported map markers</span>
+            <span class="stat-meta" data-i18n="stats.myMapLocationsDesc">Your personal reported map markers</span>
           </div>
         </div>
       </div>
@@ -217,24 +230,24 @@
       <!-- Simple 3-Step Citizen Workflow Explanation -->
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">How It Works — Simple & Easy</h3>
-          <span style="font-size: 0.85rem; color: var(--text-dim); font-weight: 500;">Civic Maintenance Workflow</span>
+          <h3 class="card-title" data-i18n="howItWorks.title">How It Works — Simple &amp; Easy</h3>
+          <span style="font-size: 0.85rem; color: var(--text-dim); font-weight: 500;" data-i18n="howItWorks.badge">Civic Maintenance Workflow</span>
         </div>
         <div class="citizen-steps-grid">
           <div class="citizen-step-card">
             <div class="step-icon">📸</div>
-            <div class="step-title">1. Upload Photo & Confirm</div>
-            <div class="step-desc">Take a photo of the problem. AI-assisted detection identifies the defect and severity in plain words, and you confirm if it is correct.</div>
+            <div class="step-title" data-i18n="howItWorks.step1Title">1. Upload Photo &amp; Confirm</div>
+            <div class="step-desc" data-i18n="howItWorks.step1Desc">Take a photo of the problem. AI-assisted detection identifies the defect and severity in plain words, and you confirm if it is correct.</div>
           </div>
           <div class="citizen-step-card">
             <div class="step-icon">📍</div>
-            <div class="step-title">2. Pinpoint Location</div>
-            <div class="step-desc">Detect your GPS location with one touch or drag the pin on the map to mark the exact spot where repairs are needed.</div>
+            <div class="step-title" data-i18n="howItWorks.step2Title">2. Pinpoint Location</div>
+            <div class="step-desc" data-i18n="howItWorks.step2Desc">Detect your GPS location with one touch or drag the pin on the map to mark the exact spot where repairs are needed.</div>
           </div>
           <div class="citizen-step-card">
             <div class="step-icon">✅</div>
-            <div class="step-title">3. Track to Resolution</div>
-            <div class="step-desc">Track status from REPORTED to ASSIGNED, IN PROGRESS, and COMPLETED with verified before/after restoration inspection photos.</div>
+            <div class="step-title" data-i18n="howItWorks.step3Title">3. Track to Resolution</div>
+            <div class="step-desc" data-i18n="howItWorks.step3Desc">Track status from REPORTED to ASSIGNED, IN PROGRESS, and COMPLETED with verified before/after restoration inspection photos.</div>
           </div>
         </div>
       </div>
@@ -245,10 +258,10 @@
          ========================================================================= -->
     <section class="tab-pane" id="detection-tab" role="tabpanel">
       <div style="max-width: 820px; margin: 0 auto 1.5rem;">
-        <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--civic-dark); margin-bottom: 0.25rem;">
+        <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--civic-dark); margin-bottom: 0.25rem;" data-i18n="report.pageTitle">
           Report a Public Infrastructure Problem
         </h2>
-        <p style="font-size: 0.95rem; color: var(--text-dim);">
+        <p style="font-size: 0.95rem; color: var(--text-dim);" data-i18n="report.pageSubtitle">
           Complete the simple 4-step form below to alert public maintenance crews.
         </p>
       </div>
@@ -260,29 +273,29 @@
           <div class="form-step-container">
             <div class="form-section-label">
               <span class="form-step-badge">1</span>
-              <span>Upload Photo</span>
+              <span data-i18n="report.step1Label">Upload Photo</span>
             </div>
 
             <!-- Upload Dropzone -->
             <div class="upload-zone" id="upload-dropzone">
               <input type="file" id="file-upload-input" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" style="display: none;">
               <div class="upload-icon-wrapper">📷</div>
-              <div class="upload-title">Click to choose a photo, or drag it here</div>
-              <div class="upload-sub">Accepts photos of potholes, streetlights, cracks, water leaks, drains, etc. (JPG, PNG)</div>
-              <button type="button" class="upload-btn" id="btn-select-file">Choose Photo</button>
+              <div class="upload-title" data-i18n="report.dropTitle">Click to choose a photo, or drag it here</div>
+              <div class="upload-sub" data-i18n="report.dropSub">Accepts photos of potholes, streetlights, cracks, water leaks, drains, etc. (JPG, PNG)</div>
+              <button type="button" class="upload-btn" id="btn-select-file" data-i18n="report.choosePhoto">Choose Photo</button>
             </div>
 
             <!-- Quick-Test Sample Library for Demo Testing -->
             <div class="sample-images-bar" style="margin-top: 1rem;">
-              <div class="sample-title">Or click a sample photo to test instantly:</div>
+              <div class="sample-title" data-i18n="report.sampleTitle">Or click a sample photo to test instantly:</div>
               <div class="sample-chips">
-                <button type="button" class="sample-chip" data-sample="/assets/sample-pothole.jpg" data-name="sample-pothole.jpg">🕳️ Pothole</button>
-                <button type="button" class="sample-chip" data-sample="/assets/sample-roadcrack.jpg" data-name="sample-roadcrack.jpg">⚡ Road Crack</button>
-                <button type="button" class="sample-chip" data-sample="/assets/sample-streetlight.jpg" data-name="sample-streetlight.jpg">💡 Broken Streetlight</button>
-                <button type="button" class="sample-chip" data-sample="/assets/sample-sidewalk.jpg" data-name="sample-sidewalk.jpg">🚶 Damaged Footpath</button>
-                <button type="button" class="sample-chip" data-sample="/assets/sample-waterleak.jpg" data-name="sample-waterleak.jpg">💧 Water Leakage</button>
-                <button type="button" class="sample-chip" data-sample="/assets/sample-garbage.jpg" data-name="sample-garbage.jpg">🗑️ Garbage/Waste</button>
-                <button type="button" class="sample-chip" data-sample="/assets/sample-building.jpg" data-name="sample-building.jpg">🏢 Public Infrastructure</button>
+                <button type="button" class="sample-chip" data-sample="/assets/sample-pothole.jpg" data-name="sample-pothole.jpg"><span>🕳️</span> <span data-i18n="issue.pothole">Pothole</span></button>
+                <button type="button" class="sample-chip" data-sample="/assets/sample-roadcrack.jpg" data-name="sample-roadcrack.jpg"><span>⚡</span> <span data-i18n="issue.roadCrack">Road Crack</span></button>
+                <button type="button" class="sample-chip" data-sample="/assets/sample-streetlight.jpg" data-name="sample-streetlight.jpg"><span>💡</span> <span data-i18n="issue.brokenStreetlight">Broken Streetlight</span></button>
+                <button type="button" class="sample-chip" data-sample="/assets/sample-sidewalk.jpg" data-name="sample-sidewalk.jpg"><span>🚶</span> <span data-i18n="issue.damagedFootpath">Damaged Footpath</span></button>
+                <button type="button" class="sample-chip" data-sample="/assets/sample-waterleak.jpg" data-name="sample-waterleak.jpg"><span>💧</span> <span data-i18n="issue.waterLeakage">Water Leakage</span></button>
+                <button type="button" class="sample-chip" data-sample="/assets/sample-garbage.jpg" data-name="sample-garbage.jpg"><span>🗑️</span> <span data-i18n="issue.garbageWaste">Garbage/Waste</span></button>
+                <button type="button" class="sample-chip" data-sample="/assets/sample-building.jpg" data-name="sample-building.jpg"><span>🏢</span> <span data-i18n="issue.publicInfraShort">Public Infrastructure</span></button>
               </div>
             </div>
 
@@ -291,12 +304,12 @@
               <div class="preview-badge">
                 <span id="preview-file-name">photo.jpg</span>
                 <span style="color: #cbd5e1;">•</span>
-                <span id="preview-file-size">Ready</span>
+                <span id="preview-file-size" data-i18n="report.ready">Ready</span>
               </div>
               <img id="image-preview-element" class="preview-image" src="" alt="Infrastructure photo preview">
               <div style="margin-top: 8px; display: flex; gap: 8px;">
                 <button type="button" class="btn-retake-photo" id="btn-retake-photo" onclick="IssueDetection.removeOrRetakePhoto()">
-                  🔄 Remove / Retake Photo
+                  <span>🔄</span> <span data-i18n="report.retakePhoto">Remove / Retake Photo</span>
                 </button>
               </div>
             </div>
@@ -305,34 +318,34 @@
             <div id="ai-analyzing-box" class="analyzing-indicator-box" style="display: none;">
               <div class="analyzing-spinner"></div>
               <div>
-                <div class="analyzing-title">Analyzing Image...</div>
-                <div class="analyzing-sub">Our AI is inspecting the image to detect the problem and estimate severity.</div>
+                <div class="analyzing-title" data-i18n="report.analyzingTitle">Analyzing Image...</div>
+                <div class="analyzing-sub" data-i18n="report.analyzingSub">Our AI is inspecting the image to detect the problem and estimate severity.</div>
               </div>
             </div>
 
             <!-- AI-Assisted Detection Result Display in Simple Language -->
             <div class="ai-detection-simple-box" id="ai-simple-result-box" style="display: none;">
               <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-                <span class="ai-assisted-tag">AI-Assisted Detection</span>
+                <span class="ai-assisted-tag" data-i18n="report.aiTag">AI-Assisted Detection</span>
                 <span id="simple-confidence-badge" style="font-size: 0.85rem; font-weight: 700; color: var(--primary);">92% Confidence</span>
               </div>
 
               <!-- Plain Language Result Grid -->
               <div class="ai-plain-result-grid">
                 <div class="ai-field-item">
-                  <span class="ai-field-label">Detected Issue:</span>
+                  <span class="ai-field-label" data-i18n="report.detectedIssueLabel">Detected Issue:</span>
                   <span class="ai-field-value" id="simple-detected-title">Pothole</span>
                 </div>
                 <div class="ai-field-item">
-                  <span class="ai-field-label">Detection Confidence:</span>
+                  <span class="ai-field-label" data-i18n="report.confidenceLabel">Detection Confidence:</span>
                   <span class="ai-field-value" id="simple-conf-value">92%</span>
                 </div>
                 <div class="ai-field-item">
-                  <span class="ai-field-label">Severity:</span>
+                  <span class="ai-field-label" data-i18n="report.severityLabel">Severity:</span>
                   <span class="ai-field-value" id="simple-severity-value">High</span>
                 </div>
                 <div class="ai-field-item">
-                  <span class="ai-field-label">Suggested Action:</span>
+                  <span class="ai-field-label" data-i18n="report.suggestedActionLabel">Suggested Action:</span>
                   <span class="ai-field-value" id="simple-action-value">Road maintenance required</span>
                 </div>
               </div>
@@ -343,12 +356,12 @@
 
               <!-- Citizen Confirmation: Is this issue correct? YES / CHANGE -->
               <div class="ai-confirmation-box" id="ai-confirm-box">
-                <div class="ai-confirm-prompt">Is this issue correct?</div>
+                <div class="ai-confirm-prompt" data-i18n="report.confirmPrompt">Is this issue correct?</div>
                 <div class="ai-confirm-actions">
-                  <button type="button" class="btn-confirm-yes" id="btn-confirm-yes" onclick="IssueDetection.confirmIssue()">
+                  <button type="button" class="btn-confirm-yes" id="btn-confirm-yes" onclick="IssueDetection.confirmIssue()" data-i18n="report.btnYes">
                     ✓ YES
                   </button>
-                  <button type="button" class="btn-confirm-change" id="btn-confirm-change" onclick="IssueDetection.toggleChangeIssue()">
+                  <button type="button" class="btn-confirm-change" id="btn-confirm-change" onclick="IssueDetection.toggleChangeIssue()" data-i18n="report.btnChange">
                     ✎ CHANGE
                   </button>
                 </div>
@@ -356,35 +369,35 @@
 
               <!-- Change Issue Selector (Revealed when citizen taps CHANGE) -->
               <div id="category-selector-wrapper" style="display: none; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-color);">
-                <div style="font-size: 0.84rem; font-weight: 700; color: var(--civic-dark); margin-bottom: 8px;">
+                <div style="font-size: 0.84rem; font-weight: 700; color: var(--civic-dark); margin-bottom: 8px;" data-i18n="report.selectCorrectPrompt">
                   Select the correct issue from the options below:
                 </div>
                 <div class="sample-chips" style="display: flex; gap: 6px; flex-wrap: wrap;">
-                  <button type="button" class="sample-chip" onclick="IssueDetection.selectCategory('Pothole')">🕳️ Pothole</button>
-                  <button type="button" class="sample-chip" onclick="IssueDetection.selectCategory('Road crack')">⚡ Road crack</button>
-                  <button type="button" class="sample-chip" onclick="IssueDetection.selectCategory('Broken streetlight')">💡 Broken streetlight</button>
-                  <button type="button" class="sample-chip" onclick="IssueDetection.selectCategory('Damaged footpath')">🚶 Damaged footpath</button>
-                  <button type="button" class="sample-chip" onclick="IssueDetection.selectCategory('Garbage/waste')">🗑️ Garbage/waste</button>
-                  <button type="button" class="sample-chip" onclick="IssueDetection.selectCategory('Water leakage')">💧 Water leakage</button>
-                  <button type="button" class="sample-chip" onclick="IssueDetection.selectCategory('Damaged drainage')">🚰 Damaged drainage</button>
-                  <button type="button" class="sample-chip" onclick="IssueDetection.selectCategory('Broken public infrastructure')">🏢 Broken public infrastructure</button>
-                  <button type="button" class="sample-chip" onclick="IssueDetection.selectCategory('Damaged road sign')">🛑 Damaged road sign</button>
-                  <button type="button" class="sample-chip" onclick="IssueDetection.selectCategory('Other visible infrastructure damage')">⚠️ Other visible damage</button>
+                  <button type="button" class="sample-chip" onclick="IssueDetection.selectCategory('Pothole')"><span>🕳️</span> <span data-i18n="issue.pothole">Pothole</span></button>
+                  <button type="button" class="sample-chip" onclick="IssueDetection.selectCategory('Road crack')"><span>⚡</span> <span data-i18n="issue.roadCrack">Road crack</span></button>
+                  <button type="button" class="sample-chip" onclick="IssueDetection.selectCategory('Broken streetlight')"><span>💡</span> <span data-i18n="issue.brokenStreetlight">Broken streetlight</span></button>
+                  <button type="button" class="sample-chip" onclick="IssueDetection.selectCategory('Damaged footpath')"><span>🚶</span> <span data-i18n="issue.damagedFootpath">Damaged footpath</span></button>
+                  <button type="button" class="sample-chip" onclick="IssueDetection.selectCategory('Garbage/waste')"><span>🗑️</span> <span data-i18n="issue.garbageWaste">Garbage/waste</span></button>
+                  <button type="button" class="sample-chip" onclick="IssueDetection.selectCategory('Water leakage')"><span>💧</span> <span data-i18n="issue.waterLeakage">Water leakage</span></button>
+                  <button type="button" class="sample-chip" onclick="IssueDetection.selectCategory('Damaged drainage')"><span>🚰</span> <span data-i18n="issue.damagedDrainage">Damaged drainage</span></button>
+                  <button type="button" class="sample-chip" onclick="IssueDetection.selectCategory('Broken public infrastructure')"><span>🏢</span> <span data-i18n="issue.brokenPublicInfra">Broken public infrastructure</span></button>
+                  <button type="button" class="sample-chip" onclick="IssueDetection.selectCategory('Damaged road sign')"><span>🛑</span> <span data-i18n="issue.damagedRoadSign">Damaged road sign</span></button>
+                  <button type="button" class="sample-chip" onclick="IssueDetection.selectCategory('Other visible infrastructure damage')"><span>⚠️</span> <span data-i18n="issue.otherShort">Other visible damage</span></button>
                 </div>
               </div>
             </div>
 
             <!-- Unclear Image Warning Banner -->
             <div id="ai-unclear-box" class="ai-unclear-box" style="display: none;">
-              <div class="ai-unclear-title" id="ai-unclear-title">⚠️ Issue could not be identified confidently</div>
-              <div class="ai-unclear-message" id="ai-unclear-text">
+              <div class="ai-unclear-title" id="ai-unclear-title" data-i18n="report.unclearTitle">⚠️ Issue could not be identified confidently</div>
+              <div class="ai-unclear-message" id="ai-unclear-text" data-i18n="report.unclearDefaultMsg">
                 We could not identify the infrastructure issue clearly from this image. Please upload a clearer image or select the issue manually.
               </div>
               <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                <button type="button" class="btn-action-sm" onclick="document.getElementById('file-upload-input').click()">
+                <button type="button" class="btn-action-sm" onclick="document.getElementById('file-upload-input').click()" data-i18n="report.uploadClearerPhoto">
                   📷 Upload Clearer Photo
                 </button>
-                <button type="button" class="btn-action-sm" onclick="IssueDetection.showManualCategoryPick()">
+                <button type="button" class="btn-action-sm" onclick="IssueDetection.showManualCategoryPick()" data-i18n="report.selectManually">
                   Select Issue Manually
                 </button>
               </div>
@@ -396,24 +409,24 @@
           <div class="form-step-container">
             <div class="form-section-label">
               <span class="form-step-badge">2</span>
-              <span>Select Location</span>
+              <span data-i18n="report.step2Label">Select Location</span>
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
               <div style="flex: 1; min-width: 240px;">
                 <select id="complaint-location-select" class="form-select" required>
-                  <option value="">-- Choose Street / Area / Ward --</option>
-                  <option value="1">MG Road Arterial Corridor (Ward 12 - Central)</option>
-                  <option value="2">Outer Ring Road, Marathahalli (Ward 15 - Tech Hub)</option>
-                  <option value="3">14th Cross, Malleshwaram (Ward 04 - West)</option>
-                  <option value="4">Market Road, Avenue Street (Ward 08 - South)</option>
-                  <option value="5">Bannerghatta Medical Enclave (Ward 09 - South-East)</option>
-                  <option value="6">Peenya Industrial Access Road (Ward 22 - Industrial)</option>
+                  <option value="" data-i18n="report.chooseWard">-- Choose Street / Area / Ward --</option>
+                  <option value="1" data-i18n="loc.1">MG Road Arterial Corridor (Ward 12 - Central)</option>
+                  <option value="2" data-i18n="loc.2">Outer Ring Road, Marathahalli (Ward 15 - Tech Hub)</option>
+                  <option value="3" data-i18n="loc.3">14th Cross, Malleshwaram (Ward 04 - West)</option>
+                  <option value="4" data-i18n="loc.4">Market Road, Avenue Street (Ward 08 - South)</option>
+                  <option value="5" data-i18n="loc.5">Bannerghatta Medical Enclave (Ward 09 - South-East)</option>
+                  <option value="6" data-i18n="loc.6">Peenya Industrial Access Road (Ward 22 - Industrial)</option>
                 </select>
               </div>
-              <button type="button" class="btn-action-sm" id="btn-use-gps" onclick="IssueDetection.useCurrentLocation()" style="white-space: nowrap; height: 44px; color: var(--primary); font-weight: 700;">
+              <button type="button" class="btn-action-sm" id="btn-use-gps" onclick="IssueDetection.useCurrentLocation()" style="white-space: nowrap; height: 44px; color: var(--primary); font-weight: 700;" data-i18n="report.useMyLocation">
                 📍 Use My Current Location
               </button>
-              <button type="button" class="btn-action-sm" id="btn-pick-map" onclick="IssueDetection.pickLocationOnMap()" style="white-space: nowrap; height: 44px; font-weight: 700;">
+              <button type="button" class="btn-action-sm" id="btn-pick-map" onclick="IssueDetection.pickLocationOnMap()" style="white-space: nowrap; height: 44px; font-weight: 700;" data-i18n="report.pinOnMap">
                 🗺️ Pin on Map
               </button>
             </div>
@@ -425,7 +438,7 @@
                   <span id="gps-status-indicator" style="font-size: 0.85rem; font-weight: 700; color: var(--success);">📡 GPS Pinpointed</span>
                   <span id="gps-accuracy-badge" style="font-size: 0.75rem; background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border); padding: 2px 6px; border-radius: var(--radius-sm); font-weight: 700;">±10m</span>
                 </div>
-                <button type="button" onclick="IssueDetection.clearGps()" style="background: none; border: none; color: var(--text-dim); font-size: 0.8rem; cursor: pointer;">
+                <button type="button" onclick="IssueDetection.clearGps()" style="background: none; border: none; color: var(--text-dim); font-size: 0.8rem; cursor: pointer;" data-i18n="report.resetLocation">
                   ✕ Reset Location
                 </button>
               </div>
@@ -435,7 +448,7 @@
               <!-- Interactive Mini Pinpoint Map -->
               <div id="gps-mini-map" style="height: 180px; width: 100%; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--border-color);"></div>
               <div style="font-size: 0.75rem; color: var(--text-dim); margin-top: 6px; text-align: center;">
-                💡 <em>Click anywhere on this map or drag the pin to set the exact defect spot.</em>
+                💡 <em data-i18n="report.miniMapHint">Click anywhere on this map or drag the pin to set the exact defect spot.</em>
               </div>
             </div>
           </div>
@@ -444,9 +457,9 @@
           <div class="form-step-container">
             <div class="form-section-label">
               <span class="form-step-badge">3</span>
-              <span>Add Short Description</span>
+              <span data-i18n="report.step3Label">Add Short Description</span>
             </div>
-            <textarea id="complaint-description" class="form-textarea" rows="3" placeholder="e.g., Near the bus stop on the left side of the road, opposite the bank."></textarea>
+            <textarea id="complaint-description" class="form-textarea" rows="3" placeholder="e.g., Near the bus stop on the left side of the road, opposite the bank." data-i18n-placeholder="report.descPlaceholder"></textarea>
           </div>
 
           <!-- Hidden technical fields populated automatically -->
@@ -459,12 +472,12 @@
           <div class="form-step-container" style="border-bottom: none; padding-bottom: 0;">
             <div class="form-section-label">
               <span class="form-step-badge">4</span>
-              <span>Submit</span>
+              <span data-i18n="report.step4Label">Submit</span>
             </div>
             <button type="submit" class="action-btn-primary" id="btn-submit-complaint" style="width: 100%; font-size: 1.1rem; padding: 14px; font-weight: 800;">
-              <span>Submit Complaint</span>
+              <span data-i18n="report.submitBtn">Submit Complaint</span>
             </button>
-            <p style="text-align: center; font-size: 0.82rem; color: var(--text-dim); margin-top: 10px;">
+            <p style="text-align: center; font-size: 0.82rem; color: var(--text-dim); margin-top: 10px;" data-i18n="report.submitNote">
               Your complaint will be registered, assigned a ticket number, and displayed on your map.
             </p>
           </div>
@@ -479,34 +492,34 @@
     <section class="tab-pane" id="my-complaints-tab" role="tabpanel">
       <div class="card-header" style="border: none; padding: 0; margin-bottom: 1rem;">
         <div>
-          <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--civic-dark);">My Reported Complaints</h2>
+          <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--civic-dark);" data-i18n="myComplaints.title">My Reported Complaints</h2>
           <p style="font-size: 0.9rem; color: var(--text-dim);">
-            Only complaints submitted under your account (<span id="my-complaints-user-name" style="font-weight: 600; color: var(--text-main);">Public Citizen</span>) are displayed here.
+            <span data-i18n="myComplaints.subtitlePrefix">Only complaints submitted under your account (</span><span id="my-complaints-user-name" style="font-weight: 600; color: var(--text-main);">Public Citizen</span><span data-i18n="myComplaints.subtitleSuffix">) are displayed here.</span>
           </p>
         </div>
         <div>
           <button class="action-btn-primary" onclick="App.switchTab('detection-tab')" style="font-size: 0.9rem; padding: 8px 16px;">
-            <span>➕</span> Report New Issue
+            <span>➕</span> <span data-i18n="myComplaints.reportNew">Report New Issue</span>
           </button>
         </div>
       </div>
 
       <!-- Search & Filters for My Complaints -->
       <div class="complaints-filter-bar">
-        <input type="text" class="complaints-search-input" id="my-complaints-search" placeholder="🔍 Search my complaints (ticket, issue, location)..." oninput="App.filterMyComplaints()">
+        <input type="text" class="complaints-search-input" id="my-complaints-search" placeholder="🔍 Search my complaints (ticket, issue, location)..." data-i18n-placeholder="myComplaints.searchPlaceholder" oninput="App.filterMyComplaints()">
         <select class="complaints-filter-select" id="my-complaints-status-filter" onchange="App.filterMyComplaints()">
-          <option value="">All Statuses</option>
-          <option value="REPORTED">Reported</option>
-          <option value="ASSIGNED">Assigned</option>
-          <option value="IN_PROGRESS">In Progress</option>
-          <option value="COMPLETED">Completed</option>
+          <option value="" data-i18n="myComplaints.allStatuses">All Statuses</option>
+          <option value="REPORTED" data-i18n="status.REPORTED">Reported</option>
+          <option value="ASSIGNED" data-i18n="status.ASSIGNED">Assigned</option>
+          <option value="IN_PROGRESS" data-i18n="status.IN_PROGRESS">In Progress</option>
+          <option value="COMPLETED" data-i18n="status.COMPLETED">Completed</option>
         </select>
         <select class="complaints-filter-select" id="my-complaints-priority-filter" onchange="App.filterMyComplaints()">
-          <option value="">All Priorities</option>
-          <option value="CRITICAL">Critical</option>
-          <option value="HIGH">High</option>
-          <option value="MEDIUM">Medium</option>
-          <option value="LOW">Low</option>
+          <option value="" data-i18n="myComplaints.allPriorities">All Priorities</option>
+          <option value="CRITICAL" data-i18n="priority.CRITICAL">Critical</option>
+          <option value="HIGH" data-i18n="priority.HIGH">High</option>
+          <option value="MEDIUM" data-i18n="priority.MEDIUM">Medium</option>
+          <option value="LOW" data-i18n="priority.LOW">Low</option>
         </select>
       </div>
 
@@ -514,19 +527,19 @@
         <table class="complaints-table" id="my-complaints-table">
           <thead>
             <tr>
-              <th>Ticket #</th>
-              <th>Photo</th>
-              <th>Issue Detected</th>
-              <th>Severity</th>
-              <th>Location</th>
-              <th>Reported On</th>
-              <th>Status</th>
-              <th>Action</th>
+              <th data-i18n="table.ticket">Ticket #</th>
+              <th data-i18n="table.photo">Photo</th>
+              <th data-i18n="table.issueDetected">Issue Detected</th>
+              <th data-i18n="table.severity">Severity</th>
+              <th data-i18n="table.location">Location</th>
+              <th data-i18n="table.reportedOn">Reported On</th>
+              <th data-i18n="table.status">Status</th>
+              <th data-i18n="table.action">Action</th>
             </tr>
           </thead>
           <tbody id="my-complaints-tbody">
             <tr>
-              <td colspan="8" style="text-align: center; padding: 2rem; color: var(--text-dim);">
+              <td colspan="8" style="text-align: center; padding: 2rem; color: var(--text-dim);" data-i18n="myComplaints.emptyTable">
                 No complaints recorded yet. Use the "Report Issue" tab to submit your first report.
               </td>
             </tr>
@@ -541,14 +554,14 @@
     <section class="tab-pane" id="my-map-tab" role="tabpanel">
       <div class="card-header" style="border: none; padding: 0; margin-bottom: 1.5rem;">
         <div>
-          <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--civic-dark);">My Personal Map</h2>
+          <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--civic-dark);" data-i18n="myMap.title">My Personal Map</h2>
           <p style="font-size: 0.9rem; color: var(--text-dim);">
-            Interactive map displaying only the infrastructure issues you have reported (<span id="my-map-reports-count" style="font-weight: 700; color: var(--primary);">0</span> complaints).
+            <span data-i18n="myMap.subtitlePrefix">Interactive map displaying only the infrastructure issues you have reported (</span><span id="my-map-reports-count" style="font-weight: 700; color: var(--primary);">0</span><span data-i18n="myMap.subtitleSuffix"> complaints).</span>
           </p>
         </div>
         <div>
           <button class="action-btn-primary" onclick="App.switchTab('detection-tab')" style="font-size: 0.9rem; padding: 8px 16px;">
-            <span>➕</span> Report New Issue
+            <span>➕</span> <span data-i18n="myComplaints.reportNew">Report New Issue</span>
           </button>
         </div>
       </div>
@@ -564,14 +577,14 @@
     <section class="tab-pane" id="track-tab" role="tabpanel">
       <div style="max-width: 760px; margin: 0 auto;">
         <div style="text-align: center; margin-bottom: 2rem;">
-          <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--civic-dark);">Track Complaint Status</h2>
-          <p style="font-size: 0.95rem; color: var(--text-dim);">Enter your complaint ticket number to view live maintenance progress.</p>
+          <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--civic-dark);" data-i18n="track.title">Track Complaint Status</h2>
+          <p style="font-size: 0.95rem; color: var(--text-dim);" data-i18n="track.subtitle">Enter your complaint ticket number to view live maintenance progress.</p>
         </div>
 
         <div class="card" style="margin-bottom: 2rem;">
           <form id="track-form" onsubmit="App.handleTrackSubmit(event)" style="display: flex; gap: 10px;">
-            <input type="text" id="track-input" class="form-input" placeholder="e.g., CMP-2026-0001" style="font-weight: 600;" required>
-            <button type="submit" class="action-btn-primary" style="white-space: nowrap;">Track Status</button>
+            <input type="text" id="track-input" class="form-input" placeholder="e.g., CMP-2026-0001" data-i18n-placeholder="track.placeholder" style="font-weight: 600;" required>
+            <button type="submit" class="action-btn-primary" style="white-space: nowrap;" data-i18n="track.btn">Track Status</button>
           </form>
         </div>
 
@@ -586,14 +599,14 @@
       <div style="max-width: 600px; margin: 0 auto;">
         <div class="card">
           <div class="card-header">
-            <h3 class="card-title">User Account Profile</h3>
+            <h3 class="card-title" data-i18n="profile.title">User Account Profile</h3>
           </div>
           <div style="display: flex; flex-direction: column; gap: 12px; font-size: 0.95rem;">
-            <div><strong>Name:</strong> <span id="profile-name">Public Citizen</span></div>
-            <div><strong>Email:</strong> <span id="profile-email">citizen@nagardrishti.gov</span></div>
-            <div><strong>Phone:</strong> <span id="profile-phone">+91 98765 00000</span></div>
-            <div><strong>Account Type:</strong> <span id="profile-role">Registered Public Citizen</span></div>
-            <div><strong>Total Complaints Reported:</strong> <span id="profile-count" style="font-weight: 800; color: var(--primary);">0</span></div>
+            <div><strong data-i18n="profile.name">Name:</strong> <span id="profile-name">Public Citizen</span></div>
+            <div><strong data-i18n="profile.email">Email:</strong> <span id="profile-email">citizen@nagardrishti.gov</span></div>
+            <div><strong data-i18n="profile.phone">Phone:</strong> <span id="profile-phone">+91 98765 00000</span></div>
+            <div><strong data-i18n="profile.accountType">Account Type:</strong> <span id="profile-role">Registered Public Citizen</span></div>
+            <div><strong data-i18n="profile.totalReported">Total Complaints Reported:</strong> <span id="profile-count" style="font-weight: 800; color: var(--primary);">0</span></div>
           </div>
         </div>
       </div>
@@ -606,32 +619,32 @@
     <section class="tab-pane" id="admin-tab" role="tabpanel">
       <div class="card-header" style="border: none; padding: 0; margin-bottom: 1.5rem;">
         <div>
-          <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--civic-dark);">NagarDristi AI Coordinator Dashboard</h2>
-          <div style="font-size: 0.85rem; font-weight: 700; color: var(--primary); margin: 2px 0 4px;">NagarDristi AI Coordinator: Pratik Raj</div>
-          <p style="font-size: 0.9rem; color: var(--text-dim);">City-wide infrastructure health, defect queues, priority scoring, and crew dispatching.</p>
+          <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--civic-dark);" data-i18n="admin.title">NagarDristi AI Coordinator Dashboard</h2>
+          <div style="font-size: 0.85rem; font-weight: 700; color: var(--primary); margin: 2px 0 4px;" data-i18n="admin.coordinatorName">NagarDristi AI Coordinator: Pratik Raj</div>
+          <p style="font-size: 0.9rem; color: var(--text-dim);" data-i18n="admin.subtitle">City-wide infrastructure health, defect queues, priority scoring, and crew dispatching.</p>
         </div>
       </div>
 
       <div class="stats-grid" id="admin-summary-grid">
         <div class="stat-card">
-          <div class="stat-header"><span class="stat-title">Total Complaints</span><div class="stat-icon blue"><span>📋</span></div></div>
+          <div class="stat-header"><span class="stat-title" data-i18n="admin.statTotal">Total Complaints</span><div class="stat-icon blue"><span>📋</span></div></div>
           <div class="stat-value" id="admin-stat-total">0</div>
-          <div class="stat-footer"><span class="stat-meta">All submitted reports</span></div>
+          <div class="stat-footer"><span class="stat-meta" data-i18n="admin.statTotalDesc">All submitted reports</span></div>
         </div>
         <div class="stat-card">
-          <div class="stat-header"><span class="stat-title">High Priority</span><div class="stat-icon orange"><span>⚠️</span></div></div>
+          <div class="stat-header"><span class="stat-title" data-i18n="admin.statHighPriority">High Priority</span><div class="stat-icon orange"><span>⚠️</span></div></div>
           <div class="stat-value" id="admin-stat-high-priority">0</div>
-          <div class="stat-footer"><span class="stat-meta">Critical &amp; High severity</span></div>
+          <div class="stat-footer"><span class="stat-meta" data-i18n="admin.statHighPriorityDesc">Critical &amp; High severity</span></div>
         </div>
         <div class="stat-card">
-          <div class="stat-header"><span class="stat-title">In Progress</span><div class="stat-icon amber"><span>⏳</span></div></div>
+          <div class="stat-header"><span class="stat-title" data-i18n="admin.statInProgress">In Progress</span><div class="stat-icon amber"><span>⏳</span></div></div>
           <div class="stat-value" id="admin-stat-in-progress">0</div>
-          <div class="stat-footer"><span class="stat-meta">Under active repair</span></div>
+          <div class="stat-footer"><span class="stat-meta" data-i18n="admin.statInProgressDesc">Under active repair</span></div>
         </div>
         <div class="stat-card">
-          <div class="stat-header"><span class="stat-title">Completed</span><div class="stat-icon green"><span>✅</span></div></div>
+          <div class="stat-header"><span class="stat-title" data-i18n="admin.statCompleted">Completed</span><div class="stat-icon green"><span>✅</span></div></div>
           <div class="stat-value" id="admin-stat-completed">0</div>
-          <div class="stat-footer"><span class="stat-meta">Repaired &amp; verified</span></div>
+          <div class="stat-footer"><span class="stat-meta" data-i18n="admin.statCompletedDesc">Repaired &amp; verified</span></div>
         </div>
       </div>
     </section>
@@ -640,37 +653,37 @@
     <section class="tab-pane" id="all-complaints-tab" role="tabpanel">
       <div class="card-header" style="border: none; padding: 0; margin-bottom: 1rem;">
         <div>
-          <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--civic-dark);">Coordinator Complaints Pipeline</h2>
-          <p style="font-size: 0.9rem; color: var(--text-dim);">Review reports, evaluate AI suggestions, assign maintenance teams, and manage duplicate records.</p>
+          <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--civic-dark);" data-i18n="pipeline.title">Coordinator Complaints Pipeline</h2>
+          <p style="font-size: 0.9rem; color: var(--text-dim);" data-i18n="pipeline.subtitle">Review reports, evaluate AI suggestions, assign maintenance teams, and manage duplicate records.</p>
         </div>
       </div>
 
       <!-- Filter Toolbar for Coordinator -->
       <div class="complaints-filter-bar">
-        <input type="text" class="complaints-search-input" id="admin-complaints-search" placeholder="🔍 Search complaints (ticket #, citizen, issue, ward)..." oninput="AdminDashboard.filterComplaints()">
+        <input type="text" class="complaints-search-input" id="admin-complaints-search" placeholder="🔍 Search complaints (ticket #, citizen, issue, ward)..." data-i18n-placeholder="pipeline.searchPlaceholder" oninput="AdminDashboard.filterComplaints()">
         <select class="complaints-filter-select" id="admin-status-filter" onchange="AdminDashboard.filterComplaints()">
-          <option value="">All Statuses</option>
-          <option value="REPORTED">Reported</option>
-          <option value="ASSIGNED">Assigned</option>
-          <option value="IN_PROGRESS">In Progress</option>
-          <option value="COMPLETED">Completed</option>
+          <option value="" data-i18n="myComplaints.allStatuses">All Statuses</option>
+          <option value="REPORTED" data-i18n="status.REPORTED">Reported</option>
+          <option value="ASSIGNED" data-i18n="status.ASSIGNED">Assigned</option>
+          <option value="IN_PROGRESS" data-i18n="status.IN_PROGRESS">In Progress</option>
+          <option value="COMPLETED" data-i18n="status.COMPLETED">Completed</option>
         </select>
         <select class="complaints-filter-select" id="admin-priority-filter" onchange="AdminDashboard.filterComplaints()">
-          <option value="">All Priorities</option>
-          <option value="CRITICAL">Critical</option>
-          <option value="HIGH">High</option>
-          <option value="MEDIUM">Medium</option>
-          <option value="LOW">Low</option>
+          <option value="" data-i18n="myComplaints.allPriorities">All Priorities</option>
+          <option value="CRITICAL" data-i18n="priority.CRITICAL">Critical</option>
+          <option value="HIGH" data-i18n="priority.HIGH">High</option>
+          <option value="MEDIUM" data-i18n="priority.MEDIUM">Medium</option>
+          <option value="LOW" data-i18n="priority.LOW">Low</option>
         </select>
         <select class="complaints-filter-select" id="admin-issue-filter" onchange="AdminDashboard.filterComplaints()">
-          <option value="">All Issue Types</option>
-          <option value="Pothole">Pothole</option>
-          <option value="Road crack">Road Crack</option>
-          <option value="Broken streetlight">Streetlight</option>
-          <option value="Water leakage">Water Leakage</option>
-          <option value="Garbage/waste">Garbage</option>
-          <option value="Damaged drainage">Drainage</option>
-          <option value="Damaged footpath">Footpath</option>
+          <option value="" data-i18n="pipeline.allIssueTypes">All Issue Types</option>
+          <option value="Pothole" data-i18n="issue.pothole">Pothole</option>
+          <option value="Road crack" data-i18n="issue.roadCrack">Road Crack</option>
+          <option value="Broken streetlight" data-i18n="issue.brokenStreetlight">Streetlight</option>
+          <option value="Water leakage" data-i18n="issue.waterLeakage">Water Leakage</option>
+          <option value="Garbage/waste" data-i18n="issue.garbageWaste">Garbage</option>
+          <option value="Damaged drainage" data-i18n="issue.damagedDrainage">Drainage</option>
+          <option value="Damaged footpath" data-i18n="issue.damagedFootpath">Footpath</option>
         </select>
       </div>
 
@@ -678,14 +691,14 @@
         <table class="complaints-table" id="admin-complaints-table">
           <thead>
             <tr>
-              <th>Ticket #</th>
-              <th>Citizen</th>
-              <th>Issue Type</th>
-              <th>Severity</th>
-              <th>AI Priority</th>
-              <th>Department</th>
-              <th>Status</th>
-              <th>Actions</th>
+              <th data-i18n="table.ticket">Ticket #</th>
+              <th data-i18n="table.citizen">Citizen</th>
+              <th data-i18n="table.issueType">Issue Type</th>
+              <th data-i18n="table.severity">Severity</th>
+              <th data-i18n="table.aiPriority">AI Priority</th>
+              <th data-i18n="table.department">Department</th>
+              <th data-i18n="table.status">Status</th>
+              <th data-i18n="table.actions">Actions</th>
             </tr>
           </thead>
           <tbody id="admin-complaints-tbody">
@@ -699,8 +712,8 @@
     <section class="tab-pane" id="city-map-tab" role="tabpanel">
       <div class="card-header" style="border: none; padding: 0; margin-bottom: 1.5rem;">
         <div>
-          <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--civic-dark);">City Infrastructure Hotspot Map</h2>
-          <p style="font-size: 0.9rem; color: var(--text-dim);">Geographic density analysis and predictive maintenance clusters.</p>
+          <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--civic-dark);" data-i18n="cityMap.title">City Infrastructure Hotspot Map</h2>
+          <p style="font-size: 0.9rem; color: var(--text-dim);" data-i18n="cityMap.subtitle">Geographic density analysis and predictive maintenance clusters.</p>
         </div>
       </div>
 
@@ -713,8 +726,8 @@
     <section class="tab-pane" id="assets-tab" role="tabpanel">
       <div class="card-header" style="border: none; padding: 0; margin-bottom: 1.5rem;">
         <div>
-          <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--civic-dark);">Public Infrastructure Asset Inventory</h2>
-          <p style="font-size: 0.9rem; color: var(--text-dim);">Registered infrastructure assets, condition ratings, and inspection history.</p>
+          <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--civic-dark);" data-i18n="assets.title">Public Infrastructure Asset Inventory</h2>
+          <p style="font-size: 0.9rem; color: var(--text-dim);" data-i18n="assets.subtitle">Registered infrastructure assets, condition ratings, and inspection history.</p>
         </div>
       </div>
 
@@ -722,12 +735,12 @@
         <table class="complaints-table" id="assets-table">
           <thead>
             <tr>
-              <th>Asset Tag</th>
-              <th>Name</th>
-              <th>Type</th>
-              <th>Location</th>
-              <th>Condition</th>
-              <th>Last Inspection</th>
+              <th data-i18n="assets.tag">Asset Tag</th>
+              <th data-i18n="assets.name">Name</th>
+              <th data-i18n="assets.type">Type</th>
+              <th data-i18n="assets.location">Location</th>
+              <th data-i18n="assets.condition">Condition</th>
+              <th data-i18n="assets.lastInspection">Last Inspection</th>
             </tr>
           </thead>
           <tbody id="assets-tbody">
@@ -746,27 +759,27 @@
   <div class="modal-overlay" id="register-modal">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 class="modal-title">Register New Citizen Account</h3>
+        <h3 class="modal-title" data-i18n="modal.registerTitle">Register New Citizen Account</h3>
         <button type="button" class="modal-close" onclick="App.closeModals()">✕</button>
       </div>
       <form onsubmit="App.handleRegisterSubmit(event)">
         <div class="modal-body">
           <div class="form-group">
-            <label class="form-label">Full Name *</label>
-            <input type="text" id="reg-name" class="form-input" placeholder="e.g. Ramesh Kumar" required>
+            <label class="form-label" data-i18n="modal.fullName">Full Name *</label>
+            <input type="text" id="reg-name" class="form-input" placeholder="e.g. Ramesh Kumar" data-i18n-placeholder="modal.fullNamePh" required>
           </div>
           <div class="form-group">
-            <label class="form-label">Email Address (Optional)</label>
-            <input type="email" id="reg-email" class="form-input" placeholder="e.g. ramesh@example.com">
+            <label class="form-label" data-i18n="modal.emailOpt">Email Address (Optional)</label>
+            <input type="email" id="reg-email" class="form-input" placeholder="e.g. ramesh@example.com" data-i18n-placeholder="modal.emailOptPh">
           </div>
           <div class="form-group">
-            <label class="form-label">Mobile Phone Number (Optional)</label>
-            <input type="tel" id="reg-phone" class="form-input" placeholder="e.g. +91 98765 43210">
+            <label class="form-label" data-i18n="modal.phoneOpt">Mobile Phone Number (Optional)</label>
+            <input type="tel" id="reg-phone" class="form-input" placeholder="e.g. +91 98765 43210" data-i18n-placeholder="modal.phoneOptPh">
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn-action-sm" onclick="App.closeModals()">Cancel</button>
-          <button type="submit" class="action-btn-primary">Register Account</button>
+          <button type="button" class="btn-action-sm" onclick="App.closeModals()" data-i18n="common.cancel">Cancel</button>
+          <button type="submit" class="action-btn-primary" data-i18n="modal.registerBtn">Register Account</button>
         </div>
       </form>
     </div>
@@ -776,34 +789,34 @@
   <div class="modal-overlay" id="admin-assign-modal">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 class="modal-title">Assign Maintenance Crew</h3>
+        <h3 class="modal-title" data-i18n="modal.assignTitle">Assign Maintenance Crew</h3>
         <button type="button" class="modal-close" onclick="App.closeModals()">✕</button>
       </div>
       <form onsubmit="AdminDashboard.handleAssignSubmit(event)">
         <input type="hidden" id="assign-complaint-id">
         <div class="modal-body">
           <div class="form-group">
-            <label class="form-label">Select Maintenance Team *</label>
+            <label class="form-label" data-i18n="modal.selectTeam">Select Maintenance Team *</label>
             <select id="assign-team-select" class="form-select" required>
-              <option value="Roads & Pavement Emergency Crew A">Roads & Pavement Emergency Crew A</option>
-              <option value="Electrical Luminaire Repair Team 2">Electrical Luminaire Repair Team 2</option>
-              <option value="Waterline & Sewerage Fast Response Squad">Waterline & Sewerage Fast Response Squad</option>
-              <option value="Public Works & Sanitation Rapid Team">Public Works & Sanitation Rapid Team</option>
-              <option value="Structural & Masonry Maintenance Division">Structural & Masonry Maintenance Division</option>
+              <option value="Roads & Pavement Emergency Crew A" data-i18n="team.roadsCrewA">Roads &amp; Pavement Emergency Crew A</option>
+              <option value="Electrical Luminaire Repair Team 2" data-i18n="team.electricalTeam2">Electrical Luminaire Repair Team 2</option>
+              <option value="Waterline & Sewerage Fast Response Squad" data-i18n="team.waterSquad">Waterline &amp; Sewerage Fast Response Squad</option>
+              <option value="Public Works & Sanitation Rapid Team" data-i18n="team.sanitationRapid">Public Works &amp; Sanitation Rapid Team</option>
+              <option value="Structural & Masonry Maintenance Division" data-i18n="team.structuralDiv">Structural &amp; Masonry Maintenance Division</option>
             </select>
           </div>
           <div class="form-group">
-            <label class="form-label">Scheduled Repair Date</label>
+            <label class="form-label" data-i18n="modal.scheduledDate">Scheduled Repair Date</label>
             <input type="date" id="assign-scheduled-date" class="form-input">
           </div>
           <div class="form-group">
-            <label class="form-label">Instructions / Dispatch Notes</label>
-            <textarea id="assign-notes" class="form-textarea" rows="2" placeholder="e.g. Inspect foundation and patch with hot bitumen mix."></textarea>
+            <label class="form-label" data-i18n="modal.dispatchNotes">Instructions / Dispatch Notes</label>
+            <textarea id="assign-notes" class="form-textarea" rows="2" placeholder="e.g. Inspect foundation and patch with hot bitumen mix." data-i18n-placeholder="modal.dispatchNotesPh"></textarea>
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn-action-sm" onclick="App.closeModals()">Cancel</button>
-          <button type="submit" class="action-btn-primary">Dispatch Crew</button>
+          <button type="button" class="btn-action-sm" onclick="App.closeModals()" data-i18n="common.cancel">Cancel</button>
+          <button type="submit" class="action-btn-primary" data-i18n="modal.dispatchBtn">Dispatch Crew</button>
         </div>
       </form>
     </div>
@@ -813,55 +826,55 @@
   <div class="modal-overlay" id="admin-correct-modal">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 class="modal-title">Correct Detected Issue (Admin Override)</h3>
+        <h3 class="modal-title" data-i18n="modal.correctTitle">Correct Detected Issue (Admin Override)</h3>
         <button type="button" class="modal-close" onclick="App.closeModals()">✕</button>
       </div>
       <form onsubmit="AdminDashboard.handleCorrectIssueSubmit(event)">
         <input type="hidden" id="correct-complaint-id">
         <div class="modal-body">
           <div class="form-group">
-            <label class="form-label">Correct Issue Type *</label>
+            <label class="form-label" data-i18n="modal.correctIssueType">Correct Issue Type *</label>
             <select id="correct-issue-type" class="form-select" required>
-              <option value="Pothole">🕳️ Pothole</option>
-              <option value="Road crack">⚡ Road crack</option>
-              <option value="Broken streetlight">💡 Broken streetlight</option>
-              <option value="Damaged footpath">🚶 Damaged footpath</option>
-              <option value="Garbage/waste">🗑️ Garbage/waste</option>
-              <option value="Water leakage">💧 Water leakage</option>
-              <option value="Damaged drainage">🚰 Damaged drainage</option>
-              <option value="Broken public infrastructure">🏢 Broken public infrastructure</option>
-              <option value="Damaged road sign">🛑 Damaged road sign</option>
-              <option value="Other visible infrastructure damage">⚠️ Other visible infrastructure damage</option>
+              <option value="Pothole" data-i18n="issue.pothole">🕳️ Pothole</option>
+              <option value="Road crack" data-i18n="issue.roadCrack">⚡ Road crack</option>
+              <option value="Broken streetlight" data-i18n="issue.brokenStreetlight">💡 Broken streetlight</option>
+              <option value="Damaged footpath" data-i18n="issue.damagedFootpath">🚶 Damaged footpath</option>
+              <option value="Garbage/waste" data-i18n="issue.garbageWaste">🗑️ Garbage/waste</option>
+              <option value="Water leakage" data-i18n="issue.waterLeakage">💧 Water leakage</option>
+              <option value="Damaged drainage" data-i18n="issue.damagedDrainage">🚰 Damaged drainage</option>
+              <option value="Broken public infrastructure" data-i18n="issue.brokenPublicInfra">🏢 Broken public infrastructure</option>
+              <option value="Damaged road sign" data-i18n="issue.damagedRoadSign">🛑 Damaged road sign</option>
+              <option value="Other visible infrastructure damage" data-i18n="issue.otherDamage">⚠️ Other visible infrastructure damage</option>
             </select>
           </div>
           <div class="form-group">
-            <label class="form-label">Severity Level</label>
+            <label class="form-label" data-i18n="modal.severityLevel">Severity Level</label>
             <select id="correct-severity" class="form-select">
-              <option value="LOW">LOW</option>
-              <option value="MEDIUM">MEDIUM</option>
-              <option value="HIGH">HIGH</option>
-              <option value="CRITICAL">CRITICAL</option>
+              <option value="LOW" data-i18n="severity.LOW">LOW</option>
+              <option value="MEDIUM" data-i18n="severity.MEDIUM">MEDIUM</option>
+              <option value="HIGH" data-i18n="severity.HIGH">HIGH</option>
+              <option value="CRITICAL" data-i18n="severity.CRITICAL">CRITICAL</option>
             </select>
           </div>
           <div class="form-group">
-            <label class="form-label">Responsible Department</label>
+            <label class="form-label" data-i18n="modal.responsibleDept">Responsible Department</label>
             <select id="correct-department" class="form-select">
-              <option value="Roads & Bridges">Roads & Bridges</option>
-              <option value="Electrical & Lighting">Electrical & Lighting</option>
-              <option value="Water & Sewerage">Water & Sewerage</option>
-              <option value="Public Works & Sanitation">Public Works & Sanitation</option>
-              <option value="Traffic & Safety">Traffic & Safety</option>
-              <option value="Public Works">Public Works</option>
+              <option value="Roads & Bridges" data-i18n="dept.roads">Roads &amp; Bridges</option>
+              <option value="Electrical & Lighting" data-i18n="dept.electrical">Electrical &amp; Lighting</option>
+              <option value="Water & Sewerage" data-i18n="dept.water">Water &amp; Sewerage</option>
+              <option value="Public Works & Sanitation" data-i18n="dept.sanitation">Public Works &amp; Sanitation</option>
+              <option value="Traffic & Safety" data-i18n="dept.traffic">Traffic &amp; Safety</option>
+              <option value="Public Works" data-i18n="dept.publicWorks">Public Works</option>
             </select>
           </div>
           <div class="form-group">
-            <label class="form-label">Reason for Correction *</label>
-            <input type="text" id="correct-reason" class="form-input" placeholder="e.g. Visual inspection reveals broken stormwater drain rather than road crack." required>
+            <label class="form-label" data-i18n="modal.reasonCorrection">Reason for Correction *</label>
+            <input type="text" id="correct-reason" class="form-input" placeholder="e.g. Visual inspection reveals broken stormwater drain rather than road crack." data-i18n-placeholder="modal.reasonCorrectionPh" required>
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn-action-sm" onclick="App.closeModals()">Cancel</button>
-          <button type="submit" class="action-btn-primary">Save Correction</button>
+          <button type="button" class="btn-action-sm" onclick="App.closeModals()" data-i18n="common.cancel">Cancel</button>
+          <button type="submit" class="action-btn-primary" data-i18n="modal.saveCorrection">Save Correction</button>
         </div>
       </form>
     </div>
@@ -871,38 +884,38 @@
   <div class="modal-overlay" id="admin-complete-modal">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 class="modal-title">Record Work Completion & Verification Photo</h3>
+        <h3 class="modal-title" data-i18n="modal.completeTitle">Record Work Completion &amp; Verification Photo</h3>
         <button type="button" class="modal-close" onclick="App.closeModals()">✕</button>
       </div>
       <form onsubmit="AdminDashboard.handleCompleteSubmit(event)">
         <input type="hidden" id="complete-complaint-id">
         <div class="modal-body">
           <div class="form-group">
-            <label class="form-label">Upload Completion Verification Photo</label>
+            <label class="form-label" data-i18n="modal.uploadCompletion">Upload Completion Verification Photo</label>
             <input type="file" id="complete-image-input" accept="image/*" class="form-input">
             <div style="margin-top: 6px; font-size: 0.78rem; color: var(--text-dim);">
-              Or use sample repaired photo:
-              <button type="button" class="sample-chip" onclick="AdminDashboard.useSampleRepaired()" style="margin-left: 6px;">
+              <span data-i18n="modal.orSampleRepaired">Or use sample repaired photo:</span>
+              <button type="button" class="sample-chip" onclick="AdminDashboard.useSampleRepaired()" style="margin-left: 6px;" data-i18n="modal.sampleRepairedBtn">
                 ✅ Sample Repaired Photo
               </button>
             </div>
           </div>
           <div class="form-group">
-            <label class="form-label">Work Action Performed</label>
-            <input type="text" id="complete-action-taken" class="form-input" placeholder="e.g. Cold asphalt compaction and road surface leveling completed." required>
+            <label class="form-label" data-i18n="modal.workAction">Work Action Performed</label>
+            <input type="text" id="complete-action-taken" class="form-input" placeholder="e.g. Cold asphalt compaction and road surface leveling completed." data-i18n-placeholder="modal.workActionPh" required>
           </div>
           <div class="form-group">
-            <label class="form-label">Performed By</label>
+            <label class="form-label" data-i18n="modal.performedBy">Performed By</label>
             <input type="text" id="complete-performed-by" class="form-input" value="Road Maintenance Crew 3">
           </div>
           <div class="form-group">
-            <label class="form-label">Cost Estimate (₹ INR)</label>
+            <label class="form-label" data-i18n="modal.costEstimate">Cost Estimate (₹ INR)</label>
             <input type="number" id="complete-cost" class="form-input" value="8500">
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn-action-sm" onclick="App.closeModals()">Cancel</button>
-          <button type="submit" class="action-btn-primary">Verify & Complete</button>
+          <button type="button" class="btn-action-sm" onclick="App.closeModals()" data-i18n="common.cancel">Cancel</button>
+          <button type="submit" class="action-btn-primary" data-i18n="modal.verifyComplete">Verify &amp; Complete</button>
         </div>
       </form>
     </div>
@@ -913,26 +926,26 @@
   <div class="modal-overlay" id="officer-login-modal">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 class="modal-title">🛡️ NagarDristi AI Coordinator Login</h3>
+        <h3 class="modal-title" data-i18n="modal.officerLoginTitle">🛡️ NagarDristi AI Coordinator Login</h3>
         <button type="button" class="modal-close" onclick="App.closeModals()">✕</button>
       </div>
       <form onsubmit="App.handleOfficerLoginSubmit(event)">
         <div class="modal-body">
-          <div style="background: var(--bg-subtle); border-left: 3px solid var(--primary); padding: 10px 14px; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+          <div style="background: var(--bg-subtle); border-left: 3px solid var(--primary); padding: 10px 14px; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;" data-i18n="modal.officerNotice">
             Restricted NagarDristi AI Coordinator console. Authorized coordinators only.
           </div>
           <div class="form-group">
-            <label class="form-label">Coordinator Email Address *</label>
+            <label class="form-label" data-i18n="modal.officerEmail">Coordinator Email Address *</label>
             <input type="email" id="officer-login-email" class="form-input" value="pratikr.ise25@cmrit.ac.in" required>
           </div>
           <div class="form-group">
-            <label class="form-label">Password *</label>
-            <input type="password" id="officer-login-password" class="form-input" placeholder="Enter password" required autocomplete="current-password">
+            <label class="form-label" data-i18n="modal.officerPassword">Password *</label>
+            <input type="password" id="officer-login-password" class="form-input" placeholder="Enter password" data-i18n-placeholder="modal.officerPasswordPh" required autocomplete="current-password">
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn-action-sm" onclick="App.closeModals()">Cancel</button>
-          <button type="submit" class="action-btn-primary">Sign In as Coordinator</button>
+          <button type="button" class="btn-action-sm" onclick="App.closeModals()" data-i18n="common.cancel">Cancel</button>
+          <button type="submit" class="action-btn-primary" data-i18n="modal.officerSignIn">Sign In as Coordinator</button>
         </div>
       </form>
     </div>
@@ -943,36 +956,36 @@
   <div class="modal-overlay" id="govt-forward-modal">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 class="modal-title">🏛️ Forward to Government Portal (Sahaaya 2.0)</h3>
+        <h3 class="modal-title" data-i18n="modal.govtTitle">🏛️ Forward to Government Portal (Sahaaya 2.0)</h3>
         <button type="button" class="modal-close" onclick="App.closeModals()">✕</button>
       </div>
       <form onsubmit="AdminDashboard.handleGovtForwardSubmit(event)">
         <input type="hidden" id="govt-complaint-id">
         <div class="modal-body">
           <div style="background: var(--bg-subtle); border-left: 3px solid #2563eb; padding: 10px 14px; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
-            <strong>Coordinator-Assisted Integration:</strong> Open the official government grievance portal, submit the citizen complaint details, and record the official reference number below.
+            <strong data-i18n="modal.govtNoticeTitle">Coordinator-Assisted Integration:</strong> <span data-i18n="modal.govtNoticeDesc">Open the official government grievance portal, submit the citizen complaint details, and record the official reference number below.</span>
           </div>
           <div style="margin-bottom: 1rem;">
-            <a href="https://bbmp.sahaaya.in" target="_blank" rel="noopener noreferrer" class="btn-action-sm" style="display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 700;">
+            <a href="https://bbmp.sahaaya.in" target="_blank" rel="noopener noreferrer" class="btn-action-sm" style="display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 700;" data-i18n="modal.openSahaaya">
               🔗 Open Official BBMP Sahaaya 2.0 Portal ↗
             </a>
           </div>
           <div class="form-group">
-            <label class="form-label">Government Portal / Department</label>
+            <label class="form-label" data-i18n="modal.govtPortalLabel">Government Portal / Department</label>
             <input type="text" id="govt-portal-name" class="form-input" value="BBMP Sahaaya 2.0 (Public Grievance Redressal)">
           </div>
           <div class="form-group">
-            <label class="form-label">Official Government Reference / Ticket ID *</label>
-            <input type="text" id="govt-reference-id" class="form-input" placeholder="e.g. SAHAAYA-2026-88129" required>
+            <label class="form-label" data-i18n="modal.govtRefLabel">Official Government Reference / Ticket ID *</label>
+            <input type="text" id="govt-reference-id" class="form-input" placeholder="e.g. SAHAAYA-2026-88129" data-i18n-placeholder="modal.govtRefPh" required>
           </div>
           <div class="form-group">
-            <label class="form-label">Submission Notes (Optional)</label>
-            <textarea id="govt-notes" class="form-textarea" rows="2" placeholder="e.g. Registered in ward 12 road maintenance section."></textarea>
+            <label class="form-label" data-i18n="modal.govtNotesLabel">Submission Notes (Optional)</label>
+            <textarea id="govt-notes" class="form-textarea" rows="2" placeholder="e.g. Registered in ward 12 road maintenance section." data-i18n-placeholder="modal.govtNotesPh"></textarea>
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn-action-sm" onclick="App.closeModals()">Cancel</button>
-          <button type="submit" class="action-btn-primary">Link Government Reference</button>
+          <button type="button" class="btn-action-sm" onclick="App.closeModals()" data-i18n="common.cancel">Cancel</button>
+          <button type="submit" class="action-btn-primary" data-i18n="modal.linkGovtBtn">Link Government Reference</button>
         </div>
       </form>
     </div>
@@ -982,23 +995,23 @@
   <div class="modal-overlay" id="contact-modal">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 class="modal-title">📞 NagarDristi AI Contact Directory</h3>
+        <h3 class="modal-title" data-i18n="modal.contactTitle">📞 NagarDristi AI Contact Directory</h3>
         <button type="button" class="modal-close" onclick="App.closeModals()">✕</button>
       </div>
       <div class="modal-body" style="font-size: 0.95rem; line-height: 1.8; color: var(--text-main);">
         <div style="margin-bottom: 12px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
           <div style="font-size: 1.15rem; font-weight: 800; color: var(--civic-dark);">NagarDristi AI</div>
-          <div style="font-size: 0.85rem; color: var(--text-dim); font-weight: 500;">Public Infrastructure Asset Monitoring &amp; Maintenance</div>
+          <div style="font-size: 0.85rem; color: var(--text-dim); font-weight: 500;" data-i18n="modal.contactSubtitle">Public Infrastructure Asset Monitoring &amp; Maintenance</div>
         </div>
         <div style="display: flex; flex-direction: column; gap: 8px;">
-          <div><strong>Hosts:</strong> <span>Pratik Raj &amp; Meghana</span></div>
-          <div><strong>Email for Queries:</strong> <a href="mailto:pratikr.ise25@cmrit.ac.in" style="color: var(--primary); font-weight: 600; text-decoration: underline;">pratikr.ise25@cmrit.ac.in</a></div>
-          <div><strong>Headquarters:</strong> <span>CMR Institute of Technology, AECS Layout, Brookefield, Bengaluru</span></div>
-          <div><strong>Working Hours:</strong> <span style="color: var(--success); font-weight: 700;">Open 24/7</span></div>
+          <div><strong data-i18n="modal.contactHostsLabel">Hosts:</strong> <span data-i18n="modal.contactHostsVal">Pratik Raj &amp; Meghana</span></div>
+          <div><strong data-i18n="modal.contactEmailLabel">Email for Queries:</strong> <a href="mailto:pratikr.ise25@cmrit.ac.in" style="color: var(--primary); font-weight: 600; text-decoration: underline;">pratikr.ise25@cmrit.ac.in</a></div>
+          <div><strong data-i18n="modal.contactHqLabel">Headquarters:</strong> <span data-i18n="modal.contactHqVal">CMR Institute of Technology, AECS Layout, Brookefield, Bengaluru</span></div>
+          <div><strong data-i18n="modal.contactHoursLabel">Working Hours:</strong> <span style="color: var(--success); font-weight: 700;" data-i18n="modal.contactHoursVal">Open 24/7</span></div>
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn-action-sm" onclick="App.closeModals()">Close</button>
+        <button type="button" class="btn-action-sm" onclick="App.closeModals()" data-i18n="common.close">Close</button>
       </div>
     </div>
   </div>
@@ -1009,20 +1022,20 @@
   <!-- Footer (Requirement 14: Simple official-looking footer) -->
   <footer class="gov-official-footer">
     <div class="gov-footer-content">
-      <div class="gov-footer-title">NagarDristi AI — Public Infrastructure Asset Monitoring &amp; Maintenance</div>
+      <div class="gov-footer-title" data-i18n="footer.title">NagarDristi AI — Public Infrastructure Asset Monitoring &amp; Maintenance</div>
       <div class="gov-footer-links">
-        <span style="font-weight: 600; color: #cbd5e1; margin-right: 4px;">Useful links:</span>
-        <a href="javascript:void(0)" onclick="App.switchTab('home-tab')">Home</a>
+        <span style="font-weight: 600; color: #cbd5e1; margin-right: 4px;" data-i18n="footer.usefulLinks">Useful links:</span>
+        <a href="javascript:void(0)" onclick="App.switchTab('home-tab')" data-i18n="footer.home">Home</a>
         <span>•</span>
-        <a href="javascript:void(0)" onclick="App.switchTab('detection-tab')">Report Issue</a>
+        <a href="javascript:void(0)" onclick="App.switchTab('detection-tab')" data-i18n="footer.reportIssue">Report Issue</a>
         <span>•</span>
-        <a href="javascript:void(0)" onclick="App.switchTab('my-complaints-tab')">My Complaints</a>
+        <a href="javascript:void(0)" onclick="App.switchTab('my-complaints-tab')" data-i18n="footer.myComplaints">My Complaints</a>
         <span>•</span>
-        <a href="javascript:void(0)" onclick="App.switchTab('track-tab')">Track Complaint</a>
+        <a href="javascript:void(0)" onclick="App.switchTab('track-tab')" data-i18n="footer.trackComplaint">Track Complaint</a>
         <span>•</span>
-        <a href="javascript:void(0)" onclick="App.openContactModal()">Contact</a>
+        <a href="javascript:void(0)" onclick="App.openContactModal()" data-i18n="footer.contact">Contact</a>
       </div>
-      <div class="gov-footer-copy">
+      <div class="gov-footer-copy" data-i18n="footer.copy">
         © NagarDristi AI. All rights reserved.
       </div>
     </div>
@@ -1031,6 +1044,7 @@
   <!-- Scripts -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="js/leaflet.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/app.js"></script>
   <script src="js/issue-detection.js"></script>
   <script src="js/hotspot-map.js"></script>

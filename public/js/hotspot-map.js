@@ -18,12 +18,36 @@ const HotspotMap = {
   cityHotspotsLayer: null,
   allCityComplaints: [],
   allCityHotspots: [],
+  lastCitizenComplaints: [],
+  lastCitizenHotspots: [],
   activeFilter: 'ALL',
 
   init() {
     const citizenEl = document.getElementById('my-citizen-map') || document.getElementById('infrastructure-map');
     if (citizenEl && citizenEl.offsetParent !== null) {
       this.initCitizenMap();
+    }
+  },
+
+  refreshLanguageUI() {
+    if (!window.I18n) return;
+
+    const btn = document.getElementById('btn-toggle-my-map-hotspots');
+    if (btn) {
+      btn.innerHTML = this.showCitizenHotspotOverlay
+        ? `<span>🔥</span> ${I18n.t('myMap.hideHotspots')}`
+        : `<span>🔥</span> ${I18n.t('myMap.showHotspots')}`;
+    }
+
+    if (this.citizenMap && this.citizenMarkersLayer) {
+      this.renderCitizenMarkers(this.lastCitizenComplaints || [], false);
+      if (this.showCitizenHotspotOverlay && this.lastCitizenHotspots && this.lastCitizenHotspots.length > 0) {
+        this.renderCitizenHotspots(this.lastCitizenHotspots);
+      }
+    }
+
+    if (this.cityMap && this.cityMarkersLayer) {
+      this.renderCityMap(false);
     }
   },
 
@@ -104,8 +128,8 @@ const HotspotMap = {
     if (btn) {
       btn.classList.toggle('active', this.showCitizenHotspotOverlay);
       btn.innerHTML = this.showCitizenHotspotOverlay 
-        ? '<span>🔥</span> Hide Hotspot Clusters' 
-        : '<span>🔥</span> Overlay AI Hotspot Clusters';
+        ? `<span>🔥</span> ${I18n.t('myMap.hideHotspots')}` 
+        : `<span>🔥</span> ${I18n.t('myMap.showHotspots')}`;
     }
 
     if (!this.citizenHotspotLayer) return;
@@ -116,37 +140,48 @@ const HotspotMap = {
         const res = await fetch('/api/hotspots/analysis');
         const json = await res.json();
         const hotspots = json.data || [];
-
-        hotspots.forEach(h => {
-          const circleColor = h.riskLevel === 'CRITICAL' ? '#ef4444' :
-                              h.riskLevel === 'HIGH' ? '#f59e0b' : '#38bdf8';
-
-          const circle = L.circle([h.latitude, h.longitude], {
-            radius: h.radiusMeters || 300,
-            color: circleColor,
-            fillColor: circleColor,
-            fillOpacity: 0.16,
-            weight: 2,
-            dashArray: '4, 4'
-          });
-
-          circle.bindPopup(`
-            <div style="font-family: 'Inter', sans-serif;">
-              <strong style="color: ${circleColor}; font-size: 0.95rem;">⚠️ AI Hotspot Zone: ${h.area}</strong>
-              <div style="font-size: 0.8rem; margin: 4px 0;">
-                Risk Level: <strong>${h.riskLevel}</strong> • Clustered Complaints: <strong>${h.complaintCount}</strong>
-              </div>
-              <div style="font-size: 0.75rem; color: #475569;">
-                ${h.explanation}
-              </div>
-            </div>
-          `);
-          this.citizenHotspotLayer.addLayer(circle);
-        });
+        this.lastCitizenHotspots = hotspots;
+        this.renderCitizenHotspots(hotspots);
       } catch (err) {
         console.error('Failed to load hotspot overlay:', err);
       }
     }
+  },
+
+  renderCitizenHotspots(hotspots) {
+    if (!this.citizenHotspotLayer) return;
+    this.citizenHotspotLayer.clearLayers();
+
+    hotspots.forEach(h => {
+      const circleColor = h.riskLevel === 'CRITICAL' ? '#ef4444' :
+                          h.riskLevel === 'HIGH' ? '#f59e0b' : '#38bdf8';
+
+      const circle = L.circle([h.latitude, h.longitude], {
+        radius: h.radiusMeters || 300,
+        color: circleColor,
+        fillColor: circleColor,
+        fillOpacity: 0.16,
+        weight: 2,
+        dashArray: '4, 4'
+      });
+
+      const riskLabel = I18n.translatePriority(h.riskLevel);
+      const explanation = I18n.translateHotspotExplanation(h);
+      const areaLabel = I18n.translateLocationLabel(h.locationId, h.area);
+
+      circle.bindPopup(`
+        <div style="font-family: 'Inter', 'Noto Sans Kannada', sans-serif;">
+          <strong style="color: ${circleColor}; font-size: 0.95rem;">⚠️ ${I18n.t('map.hotspotZone')} ${areaLabel}</strong>
+          <div style="font-size: 0.8rem; margin: 4px 0;">
+            ${I18n.t('map.riskLevel')} <strong>${riskLabel}</strong> • ${I18n.t('map.clusteredComplaints')} <strong>${h.complaintCount}</strong>
+          </div>
+          <div style="font-size: 0.75rem; color: #475569;">
+            ${explanation}
+          </div>
+        </div>
+      `);
+      this.citizenHotspotLayer.addLayer(circle);
+    });
   },
 
   async loadCitizenMapData(currentUser) {
@@ -166,14 +201,11 @@ const HotspotMap = {
       if (!json.success) return;
 
       const complaints = json.data || [];
+      this.lastCitizenComplaints = complaints;
 
       // Update My Reports counter badge
       const countBadge = document.getElementById('my-map-reports-count');
       if (countBadge) countBadge.textContent = complaints.length;
-
-      if (this.citizenMarkersLayer) {
-        this.citizenMarkersLayer.clearLayers();
-      }
 
       const emptyBanner = document.getElementById('my-map-empty-banner');
       if (emptyBanner) {
@@ -186,67 +218,79 @@ const HotspotMap = {
         this.showCitizenHotspotOverlay = true; // keep on
       }
 
-      const bounds = [];
+      this.renderCitizenMarkers(complaints, true);
+    } catch (err) {
+      console.error('Failed to load citizen map data:', err);
+    }
+  },
 
-      complaints.forEach(c => {
-        if (!c.location || !c.location.latitude || !c.location.longitude) return;
+  renderCitizenMarkers(complaints, fitBounds = true) {
+    if (!this.citizenMarkersLayer || !this.citizenMap) return;
+    this.citizenMarkersLayer.clearLayers();
 
-        const lat = c.location.latitude;
-        const lng = c.location.longitude;
-        bounds.push([lat, lng]);
+    const bounds = [];
 
-        const priorityLabel = c.priority?.level || 'MEDIUM';
-        const markerColor = priorityLabel === 'CRITICAL' ? '#ef4444' :
-                            priorityLabel === 'HIGH' ? '#f59e0b' :
-                            priorityLabel === 'MEDIUM' ? '#38bdf8' : '#10b981';
+    complaints.forEach(c => {
+      if (!c.location || !c.location.latitude || !c.location.longitude) return;
 
-        const customIcon = L.divIcon({
-          className: 'custom-map-pin',
-          html: `
-            <div style="background: ${markerColor}; width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 10px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; font-size: 14px; color: #fff;">
-              ${window.App ? window.App.getIssueEmoji(c.issueType) : '📍'}
-            </div>
-          `,
-          iconSize: [30, 30],
-          iconAnchor: [15, 15],
-          popupAnchor: [0, -15]
-        });
+      const lat = c.location.latitude;
+      const lng = c.location.longitude;
+      bounds.push([lat, lng]);
 
-        const marker = L.marker([lat, lng], { icon: customIcon });
+      const priorityLabel = c.priority?.level || 'MEDIUM';
+      const markerColor = priorityLabel === 'CRITICAL' ? '#ef4444' :
+                          priorityLabel === 'HIGH' ? '#f59e0b' :
+                          priorityLabel === 'MEDIUM' ? '#38bdf8' : '#10b981';
 
-        const popupHtml = `
-          <div style="min-width: 220px; font-family: 'Inter', sans-serif;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-              <strong style="color: #0f172a; font-size: 0.95rem;">${c.issueType}</strong>
-              <span class="badge-status ${c.status}" style="font-size: 0.68rem;">${c.status}</span>
-            </div>
-            <div style="font-size: 0.78rem; color: #475569; margin-bottom: 4px;">
-              <strong>Ticket:</strong> #${c.complaintNumber}
-            </div>
-            <div style="font-size: 0.78rem; color: #475569; margin-bottom: 4px;">
-              <strong>Reported:</strong> ${new Date(c.reportedAt).toLocaleDateString()}
-            </div>
-            <div style="display: flex; gap: 6px; align-items: center; margin: 6px 0;">
-              <span class="badge-severity ${priorityLabel}" style="font-size: 0.68rem;">${priorityLabel} PRIORITY</span>
-              <span style="font-size: 0.68rem; background: #e0f2fe; color: #0369a1; padding: 2px 6px; border-radius: 4px; font-weight: 700;">AI-Assisted</span>
-            </div>
-            <button type="button" class="btn-action-sm" onclick="App.trackComplaint('${c.complaintNumber}')" style="width: 100%; margin-top: 6px; justify-content: center;">
-              <span>🔍</span> Track Repair Progress
-            </button>
+      const customIcon = L.divIcon({
+        className: 'custom-map-pin',
+        html: `
+          <div style="background: ${markerColor}; width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 10px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; font-size: 14px; color: #fff;">
+            ${window.App ? window.App.getIssueEmoji(c.issueType) : '📍'}
           </div>
-        `;
-
-        marker.bindPopup(popupHtml);
-        this.citizenMarkersLayer.addLayer(marker);
+        `,
+        iconSize: [30, 30],
+        iconAnchor: [15, 15],
+        popupAnchor: [0, -15]
       });
 
+      const marker = L.marker([lat, lng], { icon: customIcon });
+      const issueLabel = I18n.translateIssue(c.issueType);
+      const statusLabel = I18n.translateStatus(c.status);
+      const priorityText = I18n.translatePriority(priorityLabel);
+
+      const popupHtml = `
+        <div style="min-width: 220px; font-family: 'Inter', 'Noto Sans Kannada', sans-serif;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 6px;">
+            <strong style="color: #0f172a; font-size: 0.95rem;">${issueLabel}</strong>
+            <span class="badge-status ${c.status}" style="font-size: 0.68rem;">${statusLabel}</span>
+          </div>
+          <div style="font-size: 0.78rem; color: #475569; margin-bottom: 4px;">
+            <strong>${I18n.t('map.ticket')}</strong> #${c.complaintNumber}
+          </div>
+          <div style="font-size: 0.78rem; color: #475569; margin-bottom: 4px;">
+            <strong>${I18n.t('map.reported')}</strong> ${I18n.formatDate(c.reportedAt)}
+          </div>
+          <div style="display: flex; gap: 6px; align-items: center; margin: 6px 0; flex-wrap: wrap;">
+            <span class="badge-severity ${priorityLabel}" style="font-size: 0.68rem;">${priorityText} ${I18n.t('track.prioritySuffix')}</span>
+            <span style="font-size: 0.68rem; background: #e0f2fe; color: #0369a1; padding: 2px 6px; border-radius: 4px; font-weight: 700;">${I18n.t('header.badgeAiAssisted')}</span>
+          </div>
+          <button type="button" class="btn-action-sm" onclick="App.trackComplaint('${c.complaintNumber}')" style="width: 100%; margin-top: 6px; justify-content: center;">
+            <span>🔍</span> ${I18n.t('map.trackProgress')}
+          </button>
+        </div>
+      `;
+
+      marker.bindPopup(popupHtml);
+      this.citizenMarkersLayer.addLayer(marker);
+    });
+
+    if (fitBounds) {
       if (bounds.length > 0) {
         this.citizenMap.fitBounds(L.latLngBounds(bounds).pad(0.2));
       } else {
         this.citizenMap.setView([12.9716, 77.5946], 13);
       }
-    } catch (err) {
-      console.error('Failed to load citizen map data:', err);
     }
   },
 
@@ -311,7 +355,7 @@ const HotspotMap = {
     this.renderCityMap();
   },
 
-  renderCityMap() {
+  renderCityMap(fitBounds = true) {
     if (!this.cityMap || !this.cityMarkersLayer || !this.cityHotspotsLayer) return;
 
     this.cityMarkersLayer.clearLayers();
@@ -337,22 +381,26 @@ const HotspotMap = {
         weight: 3
       });
 
+      const riskLabel = I18n.translatePriority(h.riskLevel);
+      const areaLabel = I18n.translateLocationLabel(h.locationId, h.area);
+      const explanation = I18n.translateHotspotExplanation(h);
+
       circle.bindPopup(`
-        <div style="font-family: 'Inter', sans-serif; min-width: 240px;">
+        <div style="font-family: 'Inter', 'Noto Sans Kannada', sans-serif; min-width: 240px;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-            <strong style="color: ${circleColor}; font-size: 1rem;">🔥 AI Hotspot Cluster</strong>
+            <strong style="color: ${circleColor}; font-size: 1rem;">🔥 ${I18n.t('map.aiHotspotCluster')}</strong>
             <span style="font-size: 0.7rem; background: ${circleColor}22; color: ${circleColor}; padding: 2px 6px; border-radius: 4px; font-weight: 700;">
-              ${h.riskLevel} RISK
+              ${riskLabel} ${I18n.t('map.riskSuffix')}
             </span>
           </div>
           <div style="font-size: 0.88rem; font-weight: 600; color: #0f172a; margin-bottom: 4px;">
-            📍 ${h.area}
+            📍 ${areaLabel}
           </div>
           <div style="font-size: 0.78rem; color: #475569; margin: 4px 0;">
-            Clustered Complaints: <strong>${h.complaintCount}</strong> • Radius: <strong>${h.radiusMeters || 300}m</strong>
+            ${I18n.t('map.clusteredComplaints')} <strong>${h.complaintCount}</strong> • ${I18n.t('map.radius')} <strong>${h.radiusMeters || 300}m</strong>
           </div>
           <div style="font-size: 0.75rem; color: #334155; background: #f8fafc; padding: 6px; border-radius: 4px; border-left: 3px solid ${circleColor}; margin-top: 6px;">
-            ${h.explanation || 'High density of recurring public infrastructure defects detected by AI clustering.'}
+            ${explanation}
           </div>
         </div>
       `);
@@ -396,25 +444,29 @@ const HotspotMap = {
       });
 
       const marker = L.marker([lat, lng], { icon: customIcon });
+      const issueLabel = I18n.translateIssue(c.issueType);
+      const statusLabel = I18n.translateStatus(c.status);
+      const priorityText = I18n.translatePriority(priorityLabel);
+      const locLabel = I18n.translateLocationLabel(c.location.id, c.location.name);
 
       const popupHtml = `
-        <div style="min-width: 220px; font-family: 'Inter', sans-serif;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-            <strong style="color: #0f172a; font-size: 0.95rem;">${c.issueType}</strong>
-            <span class="badge-status ${c.status}" style="font-size: 0.68rem;">${c.status}</span>
+        <div style="min-width: 220px; font-family: 'Inter', 'Noto Sans Kannada', sans-serif;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 6px;">
+            <strong style="color: #0f172a; font-size: 0.95rem;">${issueLabel}</strong>
+            <span class="badge-status ${c.status}" style="font-size: 0.68rem;">${statusLabel}</span>
           </div>
           <div style="font-size: 0.78rem; color: #475569; margin-bottom: 4px;">
-            <strong>Ticket:</strong> #${c.complaintNumber}
+            <strong>${I18n.t('map.ticket')}</strong> #${c.complaintNumber}
           </div>
           <div style="font-size: 0.78rem; color: #475569; margin-bottom: 4px;">
-            <strong>Location:</strong> ${c.location.name}
+            <strong>${I18n.t('map.location')}</strong> ${locLabel}
           </div>
-          <div style="display: flex; gap: 6px; align-items: center; margin: 6px 0;">
-            <span class="badge-severity ${priorityLabel}" style="font-size: 0.68rem;">${priorityLabel} PRIORITY</span>
-            <span style="font-size: 0.68rem; background: #e0f2fe; color: #0369a1; padding: 2px 6px; border-radius: 4px; font-weight: 700;">AI-Assisted</span>
+          <div style="display: flex; gap: 6px; align-items: center; margin: 6px 0; flex-wrap: wrap;">
+            <span class="badge-severity ${priorityLabel}" style="font-size: 0.68rem;">${priorityText} ${I18n.t('track.prioritySuffix')}</span>
+            <span style="font-size: 0.68rem; background: #e0f2fe; color: #0369a1; padding: 2px 6px; border-radius: 4px; font-weight: 700;">${I18n.t('header.badgeAiAssisted')}</span>
           </div>
           <button type="button" class="btn-action-sm" onclick="App.trackComplaint('${c.complaintNumber}')" style="width: 100%; margin-top: 6px; justify-content: center;">
-            <span>🔍</span> Track Incident
+            <span>🔍</span> ${I18n.t('map.trackIncident')}
           </button>
         </div>
       `;
@@ -423,7 +475,7 @@ const HotspotMap = {
       this.cityMarkersLayer.addLayer(marker);
     });
 
-    if (bounds.length > 0) {
+    if (fitBounds && bounds.length > 0) {
       this.cityMap.fitBounds(L.latLngBounds(bounds).pad(0.12));
     }
   }

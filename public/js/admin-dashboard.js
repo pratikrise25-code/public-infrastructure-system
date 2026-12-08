@@ -4,12 +4,28 @@
  */
 const AdminDashboard = {
   activeComplaints: [],
+  assetsList: [],
   selectedComplaintId: null,
 
   init() {
     this.loadSummary();
     this.loadComplaintsTable();
     this.loadAssetsTable();
+  },
+
+  refreshLanguageUI() {
+    if (!window.I18n) return;
+    if (this.activeComplaints && this.activeComplaints.length > 0) {
+      this.filterComplaints();
+    } else {
+      const tbody = document.getElementById('admin-complaints-tbody');
+      if (tbody) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 2rem; color: var(--text-dim);">${I18n.t('pipeline.noneYet')}</td></tr>`;
+      }
+    }
+    if (this.assetsList && this.assetsList.length > 0) {
+      this.renderAssetsList(this.assetsList);
+    }
   },
 
   async loadSummary() {
@@ -67,12 +83,22 @@ const AdminDashboard = {
   },
 
   generateAiSummary(c) {
-    const issue = c.issue_type || 'Infrastructure defect';
-    const loc = c.location_name || c.ward_district || 'the reported area';
-    const sev = c.severity || 'Medium';
-    const action = c.recommended_action || 'Inspection and maintenance required';
+    const rawIssue = c.issue_type || 'Infrastructure defect';
+    const rawLoc = c.location_name || c.ward_district || 'the reported area';
+    const rawSev = c.severity || 'Medium';
+    const rawAction = c.recommended_action || 'Maintenance inspection required';
+
+    if (window.I18n && I18n.isKannada()) {
+      const issueKn = I18n.translateIssue(rawIssue);
+      const locKn = I18n.translateLocationLabel(c.location_id, rawLoc);
+      const sevKn = I18n.translateSeverity(rawSev);
+      const actionKn = I18n.translateSuggestedAction(rawAction);
+      const descPart = c.description ? ` ನಾಗರಿಕರ ವರದಿ: "${c.description}".` : '';
+      return `${locKn} ಹತ್ತಿರ ${issueKn} ಪತ್ತೆಯಾಗಿದೆ. ಚಿತ್ರವು ${sevKn} ತೀವ್ರತೆಯನ್ನು ಸೂಚಿಸುತ್ತದೆ.${descPart} ಸೂಚಿಸಲಾದ ಕ್ರಮ: ${actionKn}.`;
+    }
+
     const desc = c.description ? ` Citizen reported: "${c.description}".` : '';
-    return `${issue} detected near ${loc}. Image indicates ${sev.toLowerCase()} severity.${desc} Recommended action: ${action}.`;
+    return `${rawIssue} detected near ${rawLoc}. Image indicates ${rawSev.toLowerCase()} severity.${desc} Recommended action: ${rawAction}.`;
   },
 
   openGovtForwardModal(complaintId) {
@@ -113,10 +139,10 @@ const AdminDashboard = {
       }
 
       window.App.closeModals();
-      window.App.showToast(`Linked successfully: ${json.govtReferenceId}`, 'success');
+      window.App.showToast(I18n.t('toast.govtLinked', { ref: json.govtReferenceId }), 'success');
       this.loadComplaintsTable();
     } catch (err) {
-      window.App.showToast(err.message, 'error');
+      window.App.showToast(I18n.translateServerMessage(err.message), 'error');
     }
   },
 
@@ -134,77 +160,11 @@ const AdminDashboard = {
       this.activeComplaints = json.data || [];
 
       if (this.activeComplaints.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding: 2rem; color: var(--text-dim);">No complaints registered yet.</td></tr>';
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 2rem; color: var(--text-dim);">${I18n.t('pipeline.noneYet')}</td></tr>`;
         return;
       }
 
-      this.renderComplaintsList(this.activeComplaints);
-    return;
-    tbody.innerHTML = this.activeComplaints.map(c => {
-        const priorityLabel = c.priority_level || 'MEDIUM';
-        const isOverridden = Boolean(c.is_overridden);
-
-        return `
-          <tr>
-            <td>
-              <strong>#${c.complaint_number}</strong>
-              <div style="font-size: 0.75rem; color: var(--text-dim);">${App.formatDate(c.reported_at)}</div>
-            </td>
-            <td>
-              <div style="font-weight: 600;">${c.citizen_name || 'Public Citizen'}</div>
-              <div style="font-size: 0.75rem; color: var(--text-dim);">${c.citizen_phone || ''}</div>
-            </td>
-            <td>
-              <div style="font-weight: 700; color: var(--civic-dark);">${App.getIssueEmoji(c.issue_type)} ${c.issue_type}</div>
-              <div style="font-size: 0.75rem; color: var(--text-dim);">${c.department}</div>
-            </td>
-            <td>
-              <span class="badge-severity ${c.severity}">${c.severity}</span>
-            </td>
-            <td>
-              <div style="display: flex; flex-direction: column; gap: 3px;">
-                <span class="badge-severity ${priorityLabel}">${priorityLabel} (${Math.round(c.priority_score || 50)}/100)</span>
-                <span style="font-size: 0.7rem; color: var(--text-dim); font-weight: 600;">
-                  ${isOverridden ? '⚖️ Admin Calibrated' : '🤖 AI-Assisted'}
-                </span>
-              </div>
-            </td>
-            <td>
-              <span style="font-size: 0.85rem; color: var(--text-main);">${c.department}</span>
-            </td>
-            <td>
-              <span class="badge-status ${c.status}">${c.status.replace('_', ' ')}</span>
-            </td>
-            <td>
-              <div style="display: flex; gap: 4px; flex-wrap: wrap;">
-                ${c.status === 'REPORTED' ? `
-                  <button class="btn-action-sm" onclick="AdminDashboard.openAssignModal(${c.id})" title="Assign maintenance team">
-                    👷 Assign
-                  </button>
-                ` : ''}
-
-                ${c.status === 'ASSIGNED' ? `
-                  <button class="btn-action-sm" onclick="AdminDashboard.updateStatus(${c.id}, 'IN_PROGRESS')" style="color: var(--primary);">
-                    ▶ Start Work
-                  </button>
-                ` : ''}
-
-                ${c.status === 'IN_PROGRESS' || c.status === 'ASSIGNED' ? `
-                  <button class="btn-action-sm" onclick="AdminDashboard.openCompleteModal(${c.id})" style="color: var(--success);">
-                    ✅ Complete
-                  </button>
-                ` : ''}
-
-                <!-- Correct Detected Issue Button (Requirement 1) -->
-                <button class="btn-action-sm" onclick="AdminDashboard.openCorrectModal(${c.id}, '${c.issue_type}', '${c.severity}', '${c.department}')" title="Correct AI detected issue">
-                  ✏️ Correct
-                </button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
-
+      this.filterComplaints();
     } catch (err) {
       console.error('Failed to load complaints table:', err);
     }
@@ -219,19 +179,27 @@ const AdminDashboard = {
       const json = await res.json();
       if (!json.success) return;
 
-      tbody.innerHTML = (json.data || []).map(a => `
-        <tr>
-          <td><strong>${a.asset_tag}</strong></td>
-          <td>${a.name}</td>
-          <td>${a.asset_type}</td>
-          <td>MG Road Sector</td>
-          <td><span class="badge-severity ${a.condition === 'Good' ? 'LOW' : a.condition === 'Fair' ? 'MEDIUM' : 'CRITICAL'}">${a.condition}</span></td>
-          <td>${a.last_inspection_date || 'N/A'}</td>
-        </tr>
-      `).join('');
+      this.assetsList = json.data || [];
+      this.renderAssetsList(this.assetsList);
     } catch (err) {
       console.error(err);
     }
+  },
+
+  renderAssetsList(assets) {
+    const tbody = document.getElementById('assets-tbody');
+    if (!tbody) return;
+
+    tbody.innerHTML = (assets || []).map(a => `
+      <tr>
+        <td><strong>${a.asset_tag}</strong></td>
+        <td>${a.name}</td>
+        <td>${I18n.translateAssetType(a.asset_type)}</td>
+        <td>${I18n.translateLocationLabel(null, 'MG Road Sector')}</td>
+        <td><span class="badge-severity ${a.condition === 'Good' ? 'LOW' : a.condition === 'Fair' ? 'MEDIUM' : 'CRITICAL'}">${I18n.translateAssetCondition(a.condition)}</span></td>
+        <td>${a.last_inspection_date || I18n.t('common.na')}</td>
+      </tr>
+    `).join('');
   },
 
   openAssignModal(complaintId) {
@@ -269,12 +237,12 @@ const AdminDashboard = {
         throw new Error(json.error || 'Failed to assign team');
       }
 
-      App.showToast(`Assigned to ${teamName}! Status moved to ASSIGNED.`, 'success');
+      App.showToast(I18n.t('toast.assignedTeam', { team: I18n.translateTeam(teamName) }), 'success');
       App.closeModals();
       this.loadSummary();
       this.loadComplaintsTable();
     } catch (err) {
-      App.showToast(err.message, 'error');
+      App.showToast(I18n.translateServerMessage(err.message), 'error');
     }
   },
 
@@ -321,12 +289,12 @@ const AdminDashboard = {
         throw new Error(json.error || 'Failed to correct issue');
       }
 
-      App.showToast(json.message || 'Issue corrected successfully.', 'success');
+      App.showToast(I18n.isKannada() ? I18n.t('toast.issueCorrected') : (json.message || I18n.t('toast.issueCorrected')), 'success');
       App.closeModals();
       this.loadSummary();
       this.loadComplaintsTable();
     } catch (err) {
-      App.showToast(err.message, 'error');
+      App.showToast(I18n.translateServerMessage(err.message), 'error');
     }
   },
 
@@ -344,7 +312,7 @@ const AdminDashboard = {
   },
 
   useSampleRepaired() {
-    App.showToast('Using verified municipal restoration sample photo.', 'info');
+    App.showToast(I18n.t('toast.sampleRepairedUsed'), 'info');
   },
 
   async handleCompleteSubmit(e) {
@@ -378,12 +346,12 @@ const AdminDashboard = {
         throw new Error(json.error || 'Failed to complete complaint');
       }
 
-      App.showToast('Complaint verified and marked as COMPLETED!', 'success');
+      App.showToast(I18n.t('toast.completedComplaint'), 'success');
       App.closeModals();
       this.loadSummary();
       this.loadComplaintsTable();
     } catch (err) {
-      App.showToast(err.message, 'error');
+      App.showToast(I18n.translateServerMessage(err.message), 'error');
     }
   },
 
@@ -396,12 +364,12 @@ const AdminDashboard = {
       });
       const json = await res.json();
       if (json.success) {
-        App.showToast(`Complaint status updated to ${status}.`, 'success');
+        App.showToast(I18n.t('toast.statusUpdated', { status: I18n.translateStatus(status) }), 'success');
         this.loadSummary();
         this.loadComplaintsTable();
       }
     } catch (err) {
-      App.showToast('Failed to update status', 'error');
+      App.showToast(I18n.t('toast.statusFailed'), 'error');
     }
   },
 
@@ -410,7 +378,7 @@ const AdminDashboard = {
     if (!tbody) return;
 
     if (complaints.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding: 2rem; color: var(--text-dim);">No complaints matched the filter criteria.</td></tr>';
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 2rem; color: var(--text-dim);">${I18n.t('pipeline.noMatches')}</td></tr>`;
       return;
     }
 
@@ -426,6 +394,14 @@ const AdminDashboard = {
       const isOverridden = Boolean(c.is_overridden);
       const isDup = counts[`${c.issue_type}_${c.location_id}`] > 1;
       const aiSummary = this.generateAiSummary(c);
+      const citizenName = (!c.citizen_name || c.citizen_name === 'Public Citizen')
+        ? I18n.t('session.publicCitizen')
+        : c.citizen_name;
+      const issueLabel = I18n.translateIssue(c.issue_type);
+      const deptLabel = I18n.translateDepartment(c.department);
+      const sevLabel = I18n.translateSeverity(c.severity);
+      const priorityText = I18n.translatePriority(priorityLabel);
+      const statusText = I18n.translateStatus(c.status);
 
       return `
         <tr>
@@ -433,66 +409,66 @@ const AdminDashboard = {
             <strong>#${c.complaint_number}</strong>
             <div style="font-size: 0.75rem; color: var(--text-dim);">${App.formatDate(c.reported_at)}</div>
             ${c.govt_reference_id ? `<div class="badge-govt-ref" title="Official Government Reference">🏛️ ${c.govt_reference_id}</div>` : ''}
-            ${isDup ? `<div class="badge-duplicate" title="Potential duplicate near same location">⚠️ Possible Duplicate</div>` : ''}
+            ${isDup ? `<div class="badge-duplicate" title="${I18n.t('pipeline.possibleDup')}">${I18n.t('pipeline.possibleDup')}</div>` : ''}
           </td>
           <td>
-            <div style="font-weight: 600;">${c.citizen_name || 'Public Citizen'}</div>
+            <div style="font-weight: 600;">${citizenName}</div>
             <div style="font-size: 0.75rem; color: var(--text-dim);">${c.citizen_phone || ''}</div>
           </td>
           <td>
-            <div style="font-weight: 700; color: var(--civic-dark);">${App.getIssueEmoji(c.issue_type)} ${c.issue_type}</div>
-            <div style="font-size: 0.75rem; color: var(--text-dim);">${c.department}</div>
+            <div style="font-weight: 700; color: var(--civic-dark);">${App.getIssueEmoji(c.issue_type)} ${issueLabel}</div>
+            <div style="font-size: 0.75rem; color: var(--text-dim);">${deptLabel}</div>
             <!-- AI Summary Box -->
             <div class="ai-summary-box">
               <div class="ai-summary-header">
-                <span class="ai-assisted-tag" style="font-size: 0.65rem;">AI-Generated Summary</span>
+                <span class="ai-assisted-tag" style="font-size: 0.65rem;">${I18n.t('pipeline.aiSummaryTag')}</span>
               </div>
               <div class="ai-summary-text">“${aiSummary}”</div>
             </div>
           </td>
           <td>
-            <span class="badge-severity ${c.severity}">${c.severity}</span>
+            <span class="badge-severity ${c.severity}">${sevLabel}</span>
           </td>
           <td>
             <div style="display: flex; flex-direction: column; gap: 3px;">
-              <span class="badge-severity ${priorityLabel}">${priorityLabel} (${Math.round(c.priority_score || 50)}/100)</span>
+              <span class="badge-severity ${priorityLabel}">${priorityText} (${Math.round(c.priority_score || 50)}/100)</span>
               <span style="font-size: 0.7rem; color: var(--text-dim); font-weight: 600;">
-                ${isOverridden ? '⚖️ Coordinator Overridden' : '🤖 AI-Assisted Priority'}
+                ${isOverridden ? I18n.t('pipeline.coordOverridden') : I18n.t('pipeline.aiPriorityLabel')}
               </span>
             </div>
           </td>
           <td>
-            <span style="font-size: 0.85rem; color: var(--text-main);">${c.department}</span>
+            <span style="font-size: 0.85rem; color: var(--text-main);">${deptLabel}</span>
           </td>
           <td>
-            <span class="badge-status ${c.status}">${c.status.replace('_', ' ')}</span>
+            <span class="badge-status ${c.status}">${statusText}</span>
           </td>
           <td>
             <div style="display: flex; gap: 4px; flex-wrap: wrap;">
               ${c.status === 'REPORTED' ? `
-                <button class="btn-action-sm" onclick="AdminDashboard.openAssignModal(${c.id})" title="Assign maintenance team">
-                  👷 Assign
+                <button class="btn-action-sm" onclick="AdminDashboard.openAssignModal(${c.id})" title="${I18n.t('pipeline.titleAssign')}">
+                  ${I18n.t('pipeline.btnAssign')}
                 </button>
               ` : ''}
 
               ${c.status === 'ASSIGNED' ? `
                 <button class="btn-action-sm" onclick="AdminDashboard.updateStatus(${c.id}, 'IN_PROGRESS')" style="color: var(--primary);">
-                  ⏳ Start Work
+                  ${I18n.t('pipeline.btnStartWork')}
                 </button>
               ` : ''}
 
               ${c.status === 'IN_PROGRESS' ? `
                 <button class="btn-action-sm" onclick="AdminDashboard.openCompleteModal(${c.id})" style="color: var(--success); font-weight: 700;">
-                  ✅ Complete
+                  ${I18n.t('pipeline.btnComplete')}
                 </button>
               ` : ''}
 
-              <button class="btn-action-sm" onclick="AdminDashboard.openGovtForwardModal(${c.id})" title="Forward to Sahaaya / Govt Grievance Portal">
-                🏛️ Govt Portal
+              <button class="btn-action-sm" onclick="AdminDashboard.openGovtForwardModal(${c.id})" title="${I18n.t('pipeline.titleGovt')}">
+                ${I18n.t('pipeline.btnGovtPortal')}
               </button>
 
-              <button class="btn-action-sm" onclick="AdminDashboard.openCorrectModal(${c.id})" title="Coordinator override detected issue">
-                ⚖️ Override
+              <button class="btn-action-sm" onclick="AdminDashboard.openCorrectModal(${c.id})" title="${I18n.t('pipeline.titleOverride')}">
+                ${I18n.t('pipeline.btnOverride')}
               </button>
             </div>
           </td>

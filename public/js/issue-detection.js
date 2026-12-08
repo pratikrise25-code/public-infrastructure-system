@@ -14,11 +14,81 @@ const IssueDetection = {
   currentGps: null,
   miniMap: null,
   miniMapMarker: null,
+  lastShortAddress: null,
 
   init() {
     this.setupUploadHandlers();
     this.setupSampleChips();
     this.setupComplaintForm();
+  },
+
+  refreshLanguageUI() {
+    if (!window.I18n) return;
+
+    const previewSize = document.getElementById('preview-file-size');
+    if (previewSize && this.currentSamplePath) {
+      previewSize.textContent = I18n.t('report.samplePhotoTag');
+    }
+
+    if (this.latestAiResult) {
+      const resultBox = document.getElementById('ai-simple-result-box');
+      const unclearBox = document.getElementById('ai-unclear-box');
+      const isUnclear = this.latestAiResult.isIdentified === false ||
+        this.latestAiResult.issueType === 'Unable to Identify' ||
+        this.latestAiResult.issueType === 'Unclear';
+
+      if (isUnclear && unclearBox && unclearBox.style.display !== 'none') {
+        const msgEl = document.getElementById('ai-unclear-text');
+        if (msgEl) {
+          msgEl.textContent = this.getUnclearMessage(this.latestAiResult.message);
+        }
+      } else if (!isUnclear && resultBox && resultBox.style.display !== 'none') {
+        const wasConfirmed = this.isConfirmed;
+        this.renderSimpleResult(this.latestAiResult);
+        if (wasConfirmed) {
+          const yesBtn = document.getElementById('btn-confirm-yes');
+          if (yesBtn) {
+            yesBtn.innerHTML = I18n.t('report.btnConfirmed');
+            yesBtn.style.background = '#15803d';
+          }
+        }
+      }
+    }
+
+    const gpsBtn = document.getElementById('btn-use-gps');
+    if (gpsBtn) {
+      if (this.currentGps) {
+        gpsBtn.innerHTML = `<span>✅</span> ${I18n.t('report.gpsActive')}`;
+      } else {
+        gpsBtn.innerHTML = I18n.t('report.useMyLocation');
+      }
+    }
+
+    if (this.currentGps) {
+      const statusIndicator = document.getElementById('gps-status-indicator');
+      const accuracyBadge = document.getElementById('gps-accuracy-badge');
+      const addressEl = document.getElementById('gps-resolved-address');
+      const gpsOpt = document.getElementById('dynamic-gps-option');
+
+      if (statusIndicator) {
+        statusIndicator.textContent = `${I18n.t('report.gpsPinpointed')} (${I18n.translateGpsSource(this.currentGps.source)})`;
+      }
+      if (accuracyBadge) {
+        accuracyBadge.textContent = I18n.t('report.gpsAccuracy', { meters: this.currentGps.accuracy });
+      }
+      if (addressEl && this.lastShortAddress) {
+        addressEl.innerHTML = `<strong>${I18n.t('report.pinpointedAddress')}</strong> ${this.lastShortAddress} <br><span style="font-size: 0.78rem; color: var(--text-dim);">${this.currentGps.address || ''}</span>`;
+      }
+      if (gpsOpt && this.lastShortAddress) {
+        gpsOpt.textContent = `${I18n.t('report.detectedPrefix')} ${this.lastShortAddress}`;
+      }
+    }
+  },
+
+  getUnclearMessage(rawMsg) {
+    if (!window.I18n) return rawMsg;
+    if (!I18n.isKannada() && rawMsg) return rawMsg;
+    return I18n.t('report.unclearDefaultMsg');
   },
 
   setupUploadHandlers() {
@@ -101,7 +171,7 @@ const IssueDetection = {
 
     const yesBtn = document.getElementById('btn-confirm-yes');
     if (yesBtn) {
-      yesBtn.innerHTML = '✓ YES';
+      yesBtn.innerHTML = window.I18n ? I18n.t('report.btnYes') : '✓ YES';
       yesBtn.style.background = '';
     }
   },
@@ -130,13 +200,13 @@ const IssueDetection = {
   handleFileSelected(file) {
     const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
     if (!validTypes.includes(file.type.toLowerCase())) {
-      App.showToast('Please upload a valid JPG, PNG, or WEBP image.', 'error');
+      App.showToast(I18n.t('toast.validImageFormat'), 'error');
       return;
     }
 
     const maxSize = 15 * 1024 * 1024;
     if (file.size > maxSize) {
-      App.showToast('Image size exceeds 15MB limit. Please upload a smaller photo.', 'error');
+      App.showToast(I18n.t('toast.imageTooLarge'), 'error');
       return;
     }
 
@@ -174,7 +244,7 @@ const IssueDetection = {
         this.currentFile = null;
         this.currentSamplePath = samplePath;
 
-        this.displayPreview(samplePath, sampleName, 'Municipal Sample Photo');
+        this.displayPreview(samplePath, sampleName, I18n.t('report.samplePhotoTag'));
         this.runAiAnalysis();
       });
     });
@@ -241,19 +311,20 @@ const IssueDetection = {
           unclearBox.style.display = 'block';
           const msgEl = document.getElementById('ai-unclear-text');
           if (msgEl) {
-            msgEl.textContent = data.message || 'We could not identify the infrastructure issue clearly from this image. Please upload a clearer image or select the issue manually.';
+            msgEl.textContent = this.getUnclearMessage(data.message);
           }
           if (typeof unclearBox.scrollIntoView === 'function') {
             unclearBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           }
         }
-        App.showToast('Issue could not be identified confidently. Please upload a clearer image or select manually.', 'warning');
+        App.showToast(I18n.t('toast.issueUnclear'), 'warning');
       } else {
         // High confidence detection: render simple language result
         if (unclearBox) unclearBox.style.display = 'none';
         this.renderSimpleResult(data);
         this.autoFillForm(data);
-        App.showToast(`Issue Detected: ${data.simpleIssue || data.issueType} (${data.confidence}% Confidence)`, 'success');
+        const translatedIssue = I18n.translateIssue(data.simpleIssue || data.issueType);
+        App.showToast(I18n.t('toast.issueDetected', { issue: translatedIssue, confidence: data.confidence }), 'success');
       }
 
     } catch (err) {
@@ -263,21 +334,17 @@ const IssueDetection = {
         unclearBox.style.display = 'block';
         const msgEl = document.getElementById('ai-unclear-text');
         if (msgEl) {
-          msgEl.textContent = 'We could not identify the infrastructure issue clearly from this image. Please upload a clearer image or select the issue manually.';
+          msgEl.textContent = I18n.t('report.unclearDefaultMsg');
         }
       }
-      App.showToast('Issue could not be identified confidently. Please upload a clearer image or select manually.', 'warning');
+      App.showToast(I18n.t('toast.issueUnclear'), 'warning');
     } finally {
       if (analyzingBox) analyzingBox.style.display = 'none';
     }
   },
 
   /**
-   * Render AI Result in Simple Language:
-   * Detected Issue: Pothole
-   * Confidence: 92%
-   * Severity: High
-   * Suggested Action: Road maintenance required
+   * Render AI Result in Simple Language (English or Kannada)
    */
   renderSimpleResult(data) {
     const box = document.getElementById('ai-simple-result-box');
@@ -292,19 +359,25 @@ const IssueDetection = {
     const actionVal = document.getElementById('simple-action-value');
     const expEl = document.getElementById('simple-detected-explanation');
 
-    if (titleEl) titleEl.textContent = data.simpleIssue || data.issueType;
-    if (confVal) confVal.textContent = `${Math.round(data.confidence || 90)}%`;
-    if (confBadge) confBadge.textContent = `${Math.round(data.confidence || 90)}% Confidence`;
-    if (sevVal) sevVal.textContent = data.severity || 'Medium';
-    if (actionVal) actionVal.textContent = data.suggestedAction || 'Road maintenance required';
-    if (expEl) expEl.textContent = data.explanation || data.description || 'Public infrastructure defect detected.';
+    const rawIssue = data.simpleIssue || data.issueType;
+    const rawConf = Math.round(data.confidence || 90);
+    const rawSev = data.severity || 'Medium';
+    const rawAction = data.suggestedAction || 'Road maintenance required';
+    const rawExp = data.explanation || data.description || 'Public infrastructure defect detected.';
+
+    if (titleEl) titleEl.textContent = I18n.translateIssue(rawIssue);
+    if (confVal) confVal.textContent = `${rawConf}%`;
+    if (confBadge) confBadge.textContent = `${rawConf}% ${I18n.t('report.confidenceSuffix')}`;
+    if (sevVal) sevVal.textContent = I18n.translateSeverity(rawSev);
+    if (actionVal) actionVal.textContent = I18n.translateSuggestedAction(rawAction);
+    if (expEl) expEl.textContent = I18n.translateAiExplanation(rawIssue, rawExp);
 
     // Reset confirmation button state
     const yesBtn = document.getElementById('btn-confirm-yes');
     if (yesBtn) {
-      yesBtn.innerHTML = '✓ YES';
+      yesBtn.innerHTML = this.isConfirmed ? I18n.t('report.btnConfirmed') : I18n.t('report.btnYes');
       yesBtn.style.opacity = '1';
-      yesBtn.style.background = '';
+      yesBtn.style.background = this.isConfirmed ? '#15803d' : '';
     }
 
     const wrapper = document.getElementById('category-selector-wrapper');
@@ -322,11 +395,11 @@ const IssueDetection = {
     this.isConfirmed = true;
     const yesBtn = document.getElementById('btn-confirm-yes');
     if (yesBtn) {
-      yesBtn.innerHTML = '✓ CONFIRMED';
+      yesBtn.innerHTML = I18n.t('report.btnConfirmed');
       yesBtn.style.background = '#15803d';
     }
 
-    App.showToast('Issue confirmed! Please proceed to select location.', 'success');
+    App.showToast(I18n.t('toast.issueConfirmed'), 'success');
 
     // Smoothly scroll to Step 2 (Select Location)
     const locSelect = document.getElementById('complaint-location-select');
@@ -409,7 +482,7 @@ const IssueDetection = {
     this.autoFillForm(updated);
     this.confirmIssue();
 
-    App.showToast(`Issue selected: ${category}`, 'info');
+    App.showToast(I18n.t('toast.issueSelected', { issue: I18n.translateIssue(category) }), 'info');
   },
 
   autoFillForm(data) {
@@ -425,7 +498,7 @@ const IssueDetection = {
     if (actionInput) actionInput.value = data.suggestedAction || 'Road maintenance required';
 
     if (descInput && !descInput.value) {
-      descInput.value = data.explanation || data.description || '';
+      descInput.value = I18n.translateAiExplanation(data.issueType || data.simpleIssue, data.explanation || data.description || '');
     }
   },
 
@@ -440,16 +513,16 @@ const IssueDetection = {
 
     if (gpsBtn) {
       gpsBtn.disabled = true;
-      gpsBtn.innerHTML = '<span>📡</span> Detecting GPS...';
+      gpsBtn.innerHTML = `<span>📡</span> ${I18n.t('report.detectingGps')}`;
     }
 
     if (statusContainer) statusContainer.style.display = 'block';
     if (statusIndicator) {
-      statusIndicator.textContent = '📡 Acquiring GPS Coordinates...';
+      statusIndicator.textContent = I18n.t('report.acquiringGps');
       statusIndicator.style.color = 'var(--primary)';
     }
     if (addressEl) {
-      addressEl.innerHTML = '<em>Contacting device GPS sensor and satellites...</em>';
+      addressEl.innerHTML = `<em>${I18n.t('report.gpsSearching')}</em>`;
     }
 
     let resolved = false;
@@ -460,7 +533,7 @@ const IssueDetection = {
       await this.applyCoordinates(lat, lng, accuracy, source);
       if (gpsBtn) {
         gpsBtn.disabled = false;
-        gpsBtn.innerHTML = '<span>✅</span> GPS Active';
+        gpsBtn.innerHTML = `<span>✅</span> ${I18n.t('report.gpsActive')}`;
       }
     };
 
@@ -496,12 +569,12 @@ const IssueDetection = {
     const lat = this.currentGps ? this.currentGps.lat : 12.9716;
     const lng = this.currentGps ? this.currentGps.lng : 77.5946;
     this.applyCoordinates(lat, lng, 10, 'Map Pin');
-    App.showToast('Click anywhere on the mini-map or drag the pin to set your exact location.', 'info');
+    App.showToast(I18n.t('toast.mapPinHint'), 'info');
   },
 
   async fallbackIpGeolocation(finalizeFn) {
     const addressEl = document.getElementById('gps-resolved-address');
-    if (addressEl) addressEl.innerHTML = '<em>Resolving location via municipal network...</em>';
+    if (addressEl) addressEl.innerHTML = `<em>${I18n.t('report.gpsNetworkResolving')}</em>`;
 
     try {
       const res = await fetch('https://ipwho.is/');
@@ -512,7 +585,7 @@ const IssueDetection = {
         } else {
           await this.applyCoordinates(data.latitude, data.longitude, 100, `Network (${data.city || 'Local Area'})`);
         }
-        App.showToast(`Location pinpointed near ${data.city || 'your area'}. Drag pin on map to fine-tune.`, 'info');
+        App.showToast(I18n.t('toast.locationNear', { city: data.city || 'your area' }), 'info');
         return;
       }
     } catch (e) {
@@ -527,7 +600,7 @@ const IssueDetection = {
     }
   },
 
-  async applyCoordinates(lat, lng, accuracy = 15, source = 'Device GPS') {
+  async applyCoordinates(lat, lng, accuracy = 15, source = 'Device GPS Sensor') {
     this.currentGps = { lat, lng, accuracy, source };
 
     const statusIndicator = document.getElementById('gps-status-indicator');
@@ -536,11 +609,11 @@ const IssueDetection = {
     const locSelect = document.getElementById('complaint-location-select');
 
     if (statusIndicator) {
-      statusIndicator.textContent = `✅ GPS Pinpointed (${source})`;
+      statusIndicator.textContent = `${I18n.t('report.gpsPinpointed')} (${I18n.translateGpsSource(source)})`;
       statusIndicator.style.color = 'var(--success)';
     }
     if (accuracyBadge) {
-      accuracyBadge.textContent = `±${accuracy}m accuracy`;
+      accuracyBadge.textContent = I18n.t('report.gpsAccuracy', { meters: accuracy });
     }
 
     let resolvedAddress = `Coordinates: ${lat.toFixed(5)}° N, ${lng.toFixed(5)}° E`;
@@ -559,9 +632,10 @@ const IssueDetection = {
     }
 
     this.currentGps.address = resolvedAddress;
+    this.lastShortAddress = shortAddress;
 
     if (addressEl) {
-      addressEl.innerHTML = `<strong>📍 Pinpointed Address:</strong> ${shortAddress} <br><span style="font-size: 0.78rem; color: var(--text-dim);">${resolvedAddress}</span>`;
+      addressEl.innerHTML = `<strong>${I18n.t('report.pinpointedAddress')}</strong> ${shortAddress} <br><span style="font-size: 0.78rem; color: var(--text-dim);">${resolvedAddress}</span>`;
     }
 
     if (locSelect) {
@@ -572,7 +646,7 @@ const IssueDetection = {
         locSelect.insertBefore(gpsOption, locSelect.options[1]);
       }
       gpsOption.value = 'gps-custom';
-      gpsOption.textContent = `📍 Detected: ${shortAddress}`;
+      gpsOption.textContent = `${I18n.t('report.detectedPrefix')} ${shortAddress}`;
       locSelect.value = 'gps-custom';
     }
 
@@ -631,6 +705,7 @@ const IssueDetection = {
 
   clearGps() {
     this.currentGps = null;
+    this.lastShortAddress = null;
     const container = document.getElementById('gps-status-container');
     if (container) container.style.display = 'none';
     const dynamicOpt = document.getElementById('dynamic-gps-option');
@@ -640,7 +715,7 @@ const IssueDetection = {
     const gpsBtn = document.getElementById('btn-use-gps');
     if (gpsBtn) {
       gpsBtn.disabled = false;
-      gpsBtn.innerHTML = '<span>📍</span> Use My GPS Location';
+      gpsBtn.innerHTML = I18n.t('report.useMyLocation');
     }
   },
 
@@ -652,13 +727,13 @@ const IssueDetection = {
       e.preventDefault();
 
       if (!this.currentImageUrl && !this.currentFile && !this.currentSamplePath) {
-        App.showToast('Please upload a photo of the problem first.', 'warning');
+        App.showToast(I18n.t('toast.uploadFirst'), 'warning');
         return;
       }
 
       const issueType = document.getElementById('complaint-issue-type')?.value || '';
       if (!issueType || issueType === 'Unable to Identify' || issueType === 'Unclear') {
-        App.showToast('Please confirm or manually select the infrastructure issue in Step 1.', 'warning');
+        App.showToast(I18n.t('toast.confirmIssueStep1'), 'warning');
         const aiBox = document.getElementById('ai-simple-result-box');
         if (aiBox && typeof aiBox.scrollIntoView === 'function') {
           aiBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -668,14 +743,14 @@ const IssueDetection = {
 
       const locationSelect = document.getElementById('complaint-location-select');
       if (!locationSelect || !locationSelect.value) {
-        App.showToast('Please select or detect a location in Step 2.', 'warning');
+        App.showToast(I18n.t('toast.selectLocationStep2'), 'warning');
         locationSelect?.focus();
         return;
       }
 
       const submitBtn = document.getElementById('btn-submit-complaint');
       submitBtn.disabled = true;
-      submitBtn.innerHTML = '<span>⏳</span> Registering Complaint...';
+      submitBtn.innerHTML = `<span>⏳</span> ${I18n.t('report.submittingBtn')}`;
 
       try {
         const severity = document.getElementById('complaint-severity')?.value || 'High';
@@ -723,14 +798,17 @@ const IssueDetection = {
 
         App.currentUser.complaintCount = result.userComplaintCount;
         const counterEl = document.getElementById('current-user-counter');
-        if (counterEl) counterEl.textContent = `${result.userComplaintCount} Reports`;
+        if (counterEl) counterEl.textContent = `${result.userComplaintCount} ${I18n.t('session.reportsSuffix')}`;
 
         const mapCountBadge = document.getElementById('my-map-reports-count');
         if (mapCountBadge) mapCountBadge.textContent = result.userComplaintCount;
 
         const priorityLevel = result.priority?.priorityLevel || 'MEDIUM';
 
-        App.showToast(`Complaint registered! Ticket #${result.complaintNumber} with Priority: ${priorityLevel}`, 'success');
+        App.showToast(I18n.t('toast.complaintRegistered', {
+          ticket: result.complaintNumber,
+          priority: I18n.translatePriority(priorityLevel)
+        }), 'success');
 
         form.reset();
         document.getElementById('ai-simple-result-box').style.display = 'none';
@@ -748,10 +826,10 @@ const IssueDetection = {
 
       } catch (err) {
         console.error('Submission failed:', err);
-        App.showToast(`Submission failed: ${err.message}`, 'error');
+        App.showToast(I18n.t('toast.submissionFailed', { err: err.message }), 'error');
       } finally {
         submitBtn.disabled = false;
-        submitBtn.innerHTML = '<span>Submit Complaint</span>';
+        submitBtn.innerHTML = `<span>${I18n.t('report.submitBtn')}</span>`;
       }
     });
   }
