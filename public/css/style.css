@@ -333,6 +333,19 @@ html[lang="kn"] body {
   box-shadow: var(--shadow-sm);
 }
 
+.lang-divider {
+  color: var(--border-subtle);
+  font-size: 0.85rem;
+  font-weight: 400;
+  line-height: 1;
+  user-select: none;
+  padding: 0 2px;
+}
+
+body.dark-mode .lang-divider {
+  color: var(--border-subtle);
+}
+
 .lang-flag-icon {
   width: 20px;
   height: 14px;

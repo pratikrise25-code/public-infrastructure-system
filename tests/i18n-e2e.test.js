@@ -152,14 +152,9 @@ async function run() {
     // Verify front page & static assets
     const homeRes = await makeRequest(PORT, 'GET', '/');
     assert.strictEqual(homeRes.status, 200);
-    assert(homeRes.text.includes('assets/flag-india.svg'));
-    assert(homeRes.text.includes('assets/flag-karnataka.svg'));
+    assert(!homeRes.text.includes('assets/flag-india.svg'), 'English option must not include Indian flag');
+    assert(homeRes.text.includes('assets/flag-karnataka.svg'), 'Kannada option must include Kannada flag');
     assert(homeRes.text.includes('js/i18n.js'));
-
-    const indiaFlagRes = await makeRequest(PORT, 'GET', '/assets/flag-india.svg');
-    assert.strictEqual(indiaFlagRes.status, 200);
-    assert(indiaFlagRes.headers['content-type'].includes('svg'));
-    assert(indiaFlagRes.text.includes('#FF9933') && indiaFlagRes.text.includes('#138808'));
 
     const kaFlagRes = await makeRequest(PORT, 'GET', '/assets/flag-karnataka.svg');
     assert.strictEqual(kaFlagRes.status, 200);
