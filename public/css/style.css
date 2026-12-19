@@ -2285,3 +2285,30 @@ body.dark-mode .map-empty-banner {
   border-color: rgba(245, 158, 11, 0.4);
   color: #fde68a;
 }
+
+/* 11. GPS Error & Manual Location Helpers */
+.gps-error-box {
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  border-left: 4px solid var(--danger);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+
+.gps-error-title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--danger);
+  margin-bottom: 8px;
+}
+
+.gps-error-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+body.dark-mode .gps-error-title {
+  color: #fca5a5;
+}

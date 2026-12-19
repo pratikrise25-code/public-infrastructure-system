@@ -464,16 +464,16 @@ app.get('/api/geolocation/reverse', async (req, res) => {
       console.warn('Nominatim reverse lookup notice:', nomErr.message);
     }
 
-    // Fallback: Closest known location in SQLite locations table
+    // Fallback: Closest known location in SQLite locations table within ~2km radius
     const closest = db.prepare(`
       SELECT name, address, ward_district, latitude, longitude,
              ((latitude - ?) * (latitude - ?) + (longitude - ?) * (longitude - ?)) as dist_sq
       FROM locations
       ORDER BY dist_sq ASC
       LIMIT 1
-    `).get(lat, lng);
+    `).get(lat, lat, lng, lng);
 
-    if (closest) {
+    if (closest && typeof closest.dist_sq === 'number' && closest.dist_sq < 0.0004) {
       return res.json({
         success: true,
         address: `${closest.address}, ${closest.ward_district}`,
@@ -710,28 +710,30 @@ app.post('/api/complaints', async (req, res) => {
     const finalDept = department || 'Roads & Bridges';
     const cleanSeverity = String(severity || 'MEDIUM').toUpperCase();
 
-    // Handle real GPS coordinates dynamically
-    let finalLocationId = locationId && !isNaN(Number(locationId)) ? Number(locationId) : 1;
-    if (latitude !== undefined && longitude !== undefined && !isNaN(Number(latitude)) && !isNaN(Number(longitude))) {
+    // Handle real GPS coordinates dynamically without ever fabricating coordinates
+    let finalLocationId = (locationId && !isNaN(Number(locationId))) ? Number(locationId) : null;
+    if (latitude !== undefined && longitude !== undefined && latitude !== null && longitude !== null && latitude !== '' && longitude !== '' && !isNaN(Number(latitude)) && !isNaN(Number(longitude))) {
       const lat = Number(latitude);
       const lng = Number(longitude);
-      const existingLoc = db.prepare(`
-        SELECT id FROM locations 
-        WHERE abs(latitude - ?) < 0.001 AND abs(longitude - ?) < 0.001
-        LIMIT 1
-      `).get(lat, lng);
+      if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+        const existingLoc = db.prepare(`
+          SELECT id FROM locations 
+          WHERE abs(latitude - ?) < 0.001 AND abs(longitude - ?) < 0.001
+          LIMIT 1
+        `).get(lat, lng);
 
-      if (existingLoc) {
-        finalLocationId = existingLoc.id;
-      } else {
-        const locName = address ? address.split(',')[0].trim() : `Citizen GPS Location (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
-        const locAddr = address || `GPS Coordinates: ${lat}, ${lng}`;
-        const locWard = (address && (address.includes('Bengaluru') || address.includes('Karnataka'))) ? 'Metro Urban Sector' : 'Citizen Geo-Located Sector';
-        const ins = db.prepare(`
-          INSERT INTO locations (name, address, ward_district, latitude, longitude, importance_level)
-          VALUES (?, ?, ?, ?, ?, 3)
-        `).run(locName, locAddr, locWard, lat, lng);
-        finalLocationId = ins.lastInsertRowid;
+        if (existingLoc) {
+          finalLocationId = existingLoc.id;
+        } else {
+          const locName = address ? address.split(',')[0].trim() : `Citizen GPS Location (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+          const locAddr = address || `GPS Coordinates: ${lat}, ${lng}`;
+          const locWard = (address && (address.includes('Bengaluru') || address.includes('Karnataka'))) ? 'Metro Urban Sector' : 'Citizen Geo-Located Sector';
+          const ins = db.prepare(`
+            INSERT INTO locations (name, address, ward_district, latitude, longitude, importance_level)
+            VALUES (?, ?, ?, ?, ?, 3)
+          `).run(locName, locAddr, locWard, lat, lng);
+          finalLocationId = ins.lastInsertRowid;
+        }
       }
     }
 

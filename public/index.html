@@ -299,37 +299,6 @@
               <button type="button" class="upload-btn" id="btn-select-file" data-i18n="report.choosePhoto">Choose Photo</button>
             </div>
 
-            <!-- Quick-Test Sample Library for Demo Testing -->
-            <div class="sample-images-bar" style="margin-top: 1rem;">
-              <div class="sample-title" data-i18n="report.sampleTitle">Or click a sample photo to test instantly:</div>
-              <div class="sample-chips">
-                <button type="button" class="sample-chip" data-sample="/assets/sample-roadcrack.jpg" data-name="Road Damage">
-                  <img class="sample-chip-thumb" src="/assets/sample-roadcrack.jpg" alt="Road Damage" loading="lazy">
-                  <span data-i18n="sample.roadDamage">Road Damage</span>
-                </button>
-                <button type="button" class="sample-chip" data-sample="/assets/sample-pothole.jpg" data-name="Pothole">
-                  <img class="sample-chip-thumb" src="/assets/sample-pothole.jpg" alt="Pothole" loading="lazy">
-                  <span data-i18n="sample.pothole">Pothole</span>
-                </button>
-                <button type="button" class="sample-chip" data-sample="/assets/sample-garbage.jpg" data-name="Garbage">
-                  <img class="sample-chip-thumb" src="/assets/sample-garbage.jpg" alt="Garbage" loading="lazy">
-                  <span data-i18n="sample.garbage">Garbage</span>
-                </button>
-                <button type="button" class="sample-chip" data-sample="/assets/sample-streetlight.jpg" data-name="Broken Streetlight">
-                  <img class="sample-chip-thumb" src="/assets/sample-streetlight.jpg" alt="Broken Streetlight" loading="lazy">
-                  <span data-i18n="sample.brokenStreetlight">Broken Streetlight</span>
-                </button>
-                <button type="button" class="sample-chip" data-sample="/assets/sample-waterleak.jpg" data-name="Water Leakage">
-                  <img class="sample-chip-thumb" src="/assets/sample-waterleak.jpg" alt="Water Leakage" loading="lazy">
-                  <span data-i18n="sample.waterLeakage">Water Leakage</span>
-                </button>
-                <button type="button" class="sample-chip" data-sample="/assets/sample-sidewalk.jpg" data-name="Damaged Footpath">
-                  <img class="sample-chip-thumb" src="/assets/sample-sidewalk.jpg" alt="Damaged Footpath" loading="lazy">
-                  <span data-i18n="sample.damagedFootpath">Damaged Footpath</span>
-                </button>
-              </div>
-            </div>
-
             <!-- Photo Preview -->
             <div class="preview-container" id="image-preview-container" style="display: none; margin-top: 1rem;">
               <div class="preview-badge">
@@ -444,7 +413,7 @@
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
               <div style="flex: 1; min-width: 240px;">
-                <select id="complaint-location-select" class="form-select" required>
+                <select id="complaint-location-select" class="form-select">
                   <option value="" data-i18n="report.chooseWard">-- Choose Street / Area / Ward --</option>
                   <option value="1" data-i18n="loc.1">MG Road Arterial Corridor (Ward 12 - Central)</option>
                   <option value="2" data-i18n="loc.2">Outer Ring Road, Marathahalli (Ward 15 - Tech Hub)</option>
@@ -455,19 +424,24 @@
                 </select>
               </div>
               <button type="button" class="btn-action-sm" id="btn-use-gps" onclick="IssueDetection.useCurrentLocation()" style="white-space: nowrap; height: 44px; color: var(--primary-text); font-weight: 700;" data-i18n="report.useMyLocation">
-                📍 Use My Current Location
+                📍 Detect My Location
               </button>
               <button type="button" class="btn-action-sm" id="btn-pick-map" onclick="IssueDetection.pickLocationOnMap()" style="white-space: nowrap; height: 44px; font-weight: 700;" data-i18n="report.pinOnMap">
                 🗺️ Pin on Map
               </button>
             </div>
 
-            <!-- GPS Status Banner & Interactive Mini Map Pinpointer -->
+            <!-- Manual Location Fallback Input -->
+            <div style="margin-top: 8px;">
+              <input type="text" id="complaint-manual-location" class="form-input gps-manual-input" placeholder="Or enter exact street, landmark, or area manually (e.g., AECS Layout B Block Main Road)" data-i18n-placeholder="report.manualLocationPh">
+            </div>
+
+            <!-- GPS Status Banner, Error Fallback & Interactive Mini Map Pinpointer -->
             <div id="gps-status-container" style="display: none; margin-top: 10px; background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 12px;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
                 <div style="display: flex; align-items: center; gap: 8px;">
                   <span id="gps-status-indicator" style="font-size: 0.85rem; font-weight: 700; color: var(--success);">📡 GPS Pinpointed</span>
-                  <span id="gps-accuracy-badge" style="font-size: 0.75rem; background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border); padding: 2px 6px; border-radius: var(--radius-sm); font-weight: 700;">±10m</span>
+                  <span id="gps-accuracy-badge" style="font-size: 0.75rem; background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border); padding: 2px 6px; border-radius: var(--radius-sm); font-weight: 700; display: none;">±10m</span>
                 </div>
                 <button type="button" onclick="IssueDetection.clearGps()" style="background: none; border: none; color: var(--text-dim); font-size: 0.8rem; cursor: pointer;" data-i18n="report.resetLocation">
                   ✕ Reset Location
@@ -476,10 +450,20 @@
 
               <div id="gps-resolved-address" style="font-size: 0.85rem; color: var(--text-main); margin-bottom: 8px;"></div>
 
+              <div id="gps-error-box" class="gps-error-box" style="display: none;">
+                <div class="gps-error-title" id="gps-error-text">Unable to detect location automatically.</div>
+                <div class="gps-error-actions">
+                  <button type="button" class="btn-action-sm" onclick="document.getElementById('complaint-manual-location')?.focus()" data-i18n="report.enterLocationManually">✏️ Enter Manually</button>
+                  <button type="button" class="btn-action-sm" onclick="IssueDetection.pickLocationOnMap()" data-i18n="report.pinOnMap">🗺️ Pin on Map</button>
+                </div>
+              </div>
+
               <!-- Interactive Mini Pinpoint Map -->
-              <div id="gps-mini-map" style="height: 180px; width: 100%; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--border-color);"></div>
-              <div style="font-size: 0.75rem; color: var(--text-dim); margin-top: 6px; text-align: center;">
-                💡 <em data-i18n="report.miniMapHint">Click anywhere on this map or drag the pin to set the exact defect spot.</em>
+              <div id="gps-mini-map-wrapper" style="display: none;">
+                <div id="gps-mini-map" style="height: 200px; width: 100%; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--border-color);"></div>
+                <div style="font-size: 0.75rem; color: var(--text-dim); margin-top: 6px; text-align: center;">
+                  💡 <em data-i18n="report.miniMapHint">Click anywhere on this map or drag the pin to set the exact defect spot.</em>
+                </div>
               </div>
             </div>
           </div>
