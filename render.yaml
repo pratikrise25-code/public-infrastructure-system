@@ -14,3 +14,13 @@ services:
         value: 3000
       - key: GEMINI_API_KEY
         sync: false
+      - key: EMAIL_PROVIDER
+        value: auto
+      - key: BREVO_API_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: COORDINATOR_EMAIL
+        value: pratikr.ise25@cmrit.ac.in

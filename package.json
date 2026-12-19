@@ -5,7 +5,12 @@
   "main": "server.js",
   "scripts": {
     "start": "node --experimental-sqlite server.js",
+    "dev": "node --watch --experimental-sqlite server.js",
     "test": "node --experimental-sqlite tests/priority-engine.test.js",
+    "test:ai": "node tests/ai-vision.test.js",
+    "test:i18n": "node tests/i18n.test.js",
+    "test:email": "node --experimental-sqlite tests/email-notification.test.js",
+    "test:e2e": "node tests/i18n-e2e.test.js",
     "workflow-test": "node --experimental-sqlite test-workflow.js"
   },
   "keywords": [

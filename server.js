@@ -16,6 +16,11 @@ const {
 } = require('./services/priority-engine-service');
 const { detectDuplicateComplaint, mergeComplaints } = require('./services/duplicate-detection-service');
 const {
+  getNotificationConfigStatus,
+  sendComplaintCreatedNotifications,
+  sendComplaintStatusChangeNotifications
+} = require('./services/email-notification-service');
+const {
   getMapComplaints,
   analyzeHotspots,
   getHistoricalTrendData,
@@ -51,8 +56,11 @@ function requireMunicipalOfficer(req, res, next) {
 
 const PORT = process.env.PORT || 3000;
 
-// Ensure upload directory exists
-const UPLOADS_DIR = path.join(__dirname, 'uploads');
+// Ensure upload directory exists (honors UPLOADS_DIR from .env if provided)
+const RAW_UPLOADS_DIR = (process.env.UPLOADS_DIR || '').trim();
+const UPLOADS_DIR = RAW_UPLOADS_DIR
+  ? (path.isAbsolute(RAW_UPLOADS_DIR) ? RAW_UPLOADS_DIR : path.resolve(__dirname, RAW_UPLOADS_DIR))
+  : path.join(__dirname, 'uploads');
 if (!fs.existsSync(UPLOADS_DIR)) {
   fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
@@ -155,7 +163,15 @@ app.get('/api/health', (req, res) => {
     service: 'NagarDristi AI',
     timestamp: new Date().toISOString(),
     uptimeSeconds: Math.round(process.uptime()),
-    database: 'connected'
+    database: 'connected',
+    emailNotifications: getNotificationConfigStatus()
+  });
+});
+
+app.get('/api/notifications/status', (req, res) => {
+  return res.json({
+    success: true,
+    ...getNotificationConfigStatus()
   });
 });
 
@@ -630,11 +646,24 @@ app.post('/api/complaints/check-duplicate', (req, res) => {
   }
 });
 
+function getComplaintNotificationContext(complaintId) {
+  return db.prepare(`
+    SELECT c.*, l.name as location_name, l.address,
+           p.priority_level, p.priority_score,
+           ma.team_name, ma.scheduled_date
+    FROM complaints c
+    LEFT JOIN locations l ON c.location_id = l.id
+    LEFT JOIN priority_scores p ON c.id = p.complaint_id
+    LEFT JOIN maintenance_assignments ma ON c.id = ma.complaint_id
+    WHERE c.id = ?
+  `).get(complaintId);
+}
+
 /**
  * POST /api/complaints
  * Citizen submits complaint - stored under the logged-in user's ID
  */
-app.post('/api/complaints', (req, res) => {
+app.post('/api/complaints', async (req, res) => {
   try {
     const {
       userId,
@@ -785,6 +814,32 @@ app.post('/api/complaints', (req, res) => {
       aiAssistedLabel: 'AI-Assisted'
     };
 
+    // Send email notifications without failing or duplicating the saved complaint
+    let notifications;
+    try {
+      const notifCtx = getComplaintNotificationContext(complaintId) || {
+        complaintNumber,
+        issueType,
+        severity: cleanSeverity,
+        priorityLevel: priorityResult.priorityLevel,
+        priorityScore: priorityResult.priorityScore,
+        department: finalDept,
+        locationName: address || 'Reported Sector',
+        description: description || 'Citizen reported public infrastructure issue.',
+        citizenName: finalCitizenName,
+        citizenPhone: finalCitizenPhone,
+        citizenEmail: finalCitizenEmail
+      };
+      notifications = await sendComplaintCreatedNotifications(notifCtx);
+    } catch (emailErr) {
+      console.error('Non-fatal email notification error after complaint creation:', emailErr.message);
+      notifications = {
+        configured: getNotificationConfigStatus().configured,
+        sent: false,
+        error: emailErr.message
+      };
+    }
+
     return res.status(201).json({
       success: true,
       message: 'Complaint submitted successfully.',
@@ -792,6 +847,7 @@ app.post('/api/complaints', (req, res) => {
       complaintNumber,
       userComplaintCount: userCount,
       priority: priorityObj,
+      notifications,
       data: {
         id: complaintId,
         complaintNumber,
@@ -810,13 +866,18 @@ app.post('/api/complaints', (req, res) => {
  * POST /api/complaints/:id/assign
  * Administrator assigns maintenance team and changes status to ASSIGNED
  */
-app.post('/api/complaints/:id/assign', requireMunicipalOfficer, (req, res) => {
+app.post('/api/complaints/:id/assign', requireMunicipalOfficer, async (req, res) => {
   try {
     const { teamName, scheduledDate, notes } = req.body;
     const complaintId = req.params.id;
 
     if (!teamName) {
       return res.status(400).json({ error: 'Team name is required for assignment.' });
+    }
+
+    const existingComplaint = db.prepare('SELECT id, status FROM complaints WHERE id = ?').get(complaintId);
+    if (!existingComplaint) {
+      return res.status(404).json({ error: 'Complaint not found' });
     }
 
     db.prepare(`
@@ -836,7 +897,21 @@ app.post('/api/complaints/:id/assign', requireMunicipalOfficer, (req, res) => {
       WHERE id = ?
     `).run(complaintId);
 
-    return res.json({ success: true, message: `Complaint assigned to ${teamName}`, data: { status: 'ASSIGNED', teamName } });
+    let notifications = null;
+    try {
+      const ctx = getComplaintNotificationContext(existingComplaint.id);
+      notifications = await sendComplaintStatusChangeNotifications({
+        complaint: ctx,
+        previousStatus: existingComplaint.status,
+        newStatus: 'ASSIGNED',
+        details: { teamName, scheduledDate, notes }
+      });
+    } catch (emailErr) {
+      console.error('Non-fatal email error during assignment:', emailErr.message);
+      notifications = { sent: false, error: emailErr.message };
+    }
+
+    return res.json({ success: true, message: `Complaint assigned to ${teamName}`, notifications, data: { status: 'ASSIGNED', teamName } });
   } catch (err) {
     return res.status(500).json({ error: 'Failed to assign complaint', details: err.message });
   }
@@ -849,7 +924,7 @@ app.post('/api/complaints/:id/assign', requireMunicipalOfficer, (req, res) => {
 app.post('/api/complaints/:id/status', (req, res) => handleStatusUpdate(req, res));
 app.patch('/api/complaints/:id/status', (req, res) => handleStatusUpdate(req, res));
 
-const handleStatusUpdate = (req, res) => {
+const handleStatusUpdate = async (req, res) => {
   try {
     const { status } = req.body;
     const valid = ['REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'COMPLETED'];
@@ -857,19 +932,37 @@ const handleStatusUpdate = (req, res) => {
       return res.status(400).json({ error: `Invalid status: ${status}. Must be one of ${valid.join(', ')}` });
     }
 
+    const existing = db.prepare('SELECT id, status FROM complaints WHERE id = ? OR complaint_number = ?').get(req.params.id, req.params.id);
+    if (!existing) {
+      return res.status(404).json({ error: 'Complaint not found' });
+    }
+
     db.prepare(`
       UPDATE complaints 
       SET status = ?, updated_at = CURRENT_TIMESTAMP 
       WHERE id = ?
-    `).run(status, req.params.id);
+    `).run(status, existing.id);
 
     db.prepare(`
       UPDATE maintenance_assignments
       SET status = ?
       WHERE complaint_id = ?
-    `).run(status === 'REPORTED' ? 'ASSIGNED' : status, req.params.id);
+    `).run(status === 'REPORTED' ? 'ASSIGNED' : status, existing.id);
 
-    return res.json({ success: true, status, data: { status } });
+    let notifications = null;
+    try {
+      const ctx = getComplaintNotificationContext(existing.id);
+      notifications = await sendComplaintStatusChangeNotifications({
+        complaint: ctx,
+        previousStatus: existing.status,
+        newStatus: status
+      });
+    } catch (emailErr) {
+      console.error('Non-fatal email error during status update:', emailErr.message);
+      notifications = { sent: false, error: emailErr.message };
+    }
+
+    return res.json({ success: true, status, notifications, data: { status } });
   } catch (err) {
     return res.status(500).json({ error: 'Failed to update status', details: err.message });
   }
@@ -952,10 +1045,29 @@ app.post('/api/complaints/:id/complete', upload.single('completionImage'), requi
       `).run(complaint.asset_id);
     }
 
+    let notifications = null;
+    try {
+      const ctx = getComplaintNotificationContext(complaint.id);
+      notifications = await sendComplaintStatusChangeNotifications({
+        complaint: ctx,
+        previousStatus: complaint.status,
+        newStatus: 'COMPLETED',
+        details: {
+          actionTaken: actionTaken || 'Infrastructure restoration and repair completed.',
+          performedBy: performedBy || 'Municipal Maintenance Division',
+          notes: notes || 'Work completed, inspected, and verified against civic quality standards.'
+        }
+      });
+    } catch (emailErr) {
+      console.error('Non-fatal email error during completion:', emailErr.message);
+      notifications = { sent: false, error: emailErr.message };
+    }
+
     return res.json({
       success: true,
       message: 'Complaint marked as COMPLETED and maintenance history recorded.',
       comparisonResult,
+      notifications,
       data: { status: 'COMPLETED' }
     });
   } catch (err) {
@@ -1302,7 +1414,9 @@ if (require.main === module) {
       } catch (e) {}
     }, 8 * 60 * 1000);
 
+    const emailStatus = getNotificationConfigStatus();
     console.log(`Environment AI Status: ${process.env.GEMINI_API_KEY ? 'Active (Gemini Vision API)' : 'Demo Provider Mode (Set GEMINI_API_KEY for Live API)'}`);
+    console.log(`Email Notification Status: ${emailStatus.configured ? `Active (${emailStatus.provider})` : `Not Configured (Missing: ${emailStatus.missingVars.join(', ')})`}`);
     console.log(`=======================================================`);
   });
 }

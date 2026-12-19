@@ -175,7 +175,7 @@ const HotspotMap = {
           <div style="font-size: 0.8rem; margin: 4px 0;">
             ${I18n.t('map.riskLevel')} <strong>${riskLabel}</strong> • ${I18n.t('map.clusteredComplaints')} <strong>${h.complaintCount}</strong>
           </div>
-          <div style="font-size: 0.75rem; color: #475569;">
+          <div style="font-size: 0.75rem; color: var(--text-dim);">
             ${explanation}
           </div>
         </div>
@@ -262,18 +262,18 @@ const HotspotMap = {
       const popupHtml = `
         <div style="min-width: 220px; font-family: 'Inter', 'Noto Sans Kannada', sans-serif;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 6px;">
-            <strong style="color: #0f172a; font-size: 0.95rem;">${issueLabel}</strong>
+            <strong style="color: var(--text-main); font-size: 0.95rem;">${issueLabel}</strong>
             <span class="badge-status ${c.status}" style="font-size: 0.68rem;">${statusLabel}</span>
           </div>
-          <div style="font-size: 0.78rem; color: #475569; margin-bottom: 4px;">
+          <div style="font-size: 0.78rem; color: var(--text-dim); margin-bottom: 4px;">
             <strong>${I18n.t('map.ticket')}</strong> #${c.complaintNumber}
           </div>
-          <div style="font-size: 0.78rem; color: #475569; margin-bottom: 4px;">
+          <div style="font-size: 0.78rem; color: var(--text-dim); margin-bottom: 4px;">
             <strong>${I18n.t('map.reported')}</strong> ${I18n.formatDate(c.reportedAt)}
           </div>
           <div style="display: flex; gap: 6px; align-items: center; margin: 6px 0; flex-wrap: wrap;">
             <span class="badge-severity ${priorityLabel}" style="font-size: 0.68rem;">${priorityText} ${I18n.t('track.prioritySuffix')}</span>
-            <span style="font-size: 0.68rem; background: #e0f2fe; color: #0369a1; padding: 2px 6px; border-radius: 4px; font-weight: 700;">${I18n.t('header.badgeAiAssisted')}</span>
+            <span class="map-ai-pill">${I18n.t('header.badgeAiAssisted')}</span>
           </div>
           <button type="button" class="btn-action-sm" onclick="App.trackComplaint('${c.complaintNumber}')" style="width: 100%; margin-top: 6px; justify-content: center;">
             <span>🔍</span> ${I18n.t('map.trackProgress')}
@@ -393,13 +393,13 @@ const HotspotMap = {
               ${riskLabel} ${I18n.t('map.riskSuffix')}
             </span>
           </div>
-          <div style="font-size: 0.88rem; font-weight: 600; color: #0f172a; margin-bottom: 4px;">
+          <div style="font-size: 0.88rem; font-weight: 600; color: var(--text-main); margin-bottom: 4px;">
             📍 ${areaLabel}
           </div>
-          <div style="font-size: 0.78rem; color: #475569; margin: 4px 0;">
+          <div style="font-size: 0.78rem; color: var(--text-dim); margin: 4px 0;">
             ${I18n.t('map.clusteredComplaints')} <strong>${h.complaintCount}</strong> • ${I18n.t('map.radius')} <strong>${h.radiusMeters || 300}m</strong>
           </div>
-          <div style="font-size: 0.75rem; color: #334155; background: #f8fafc; padding: 6px; border-radius: 4px; border-left: 3px solid ${circleColor}; margin-top: 6px;">
+          <div style="font-size: 0.75rem; color: var(--text-muted); background: var(--bg-subtle); padding: 6px; border-radius: 4px; border-left: 3px solid ${circleColor}; margin-top: 6px;">
             ${explanation}
           </div>
         </div>
@@ -452,18 +452,18 @@ const HotspotMap = {
       const popupHtml = `
         <div style="min-width: 220px; font-family: 'Inter', 'Noto Sans Kannada', sans-serif;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 6px;">
-            <strong style="color: #0f172a; font-size: 0.95rem;">${issueLabel}</strong>
+            <strong style="color: var(--text-main); font-size: 0.95rem;">${issueLabel}</strong>
             <span class="badge-status ${c.status}" style="font-size: 0.68rem;">${statusLabel}</span>
           </div>
-          <div style="font-size: 0.78rem; color: #475569; margin-bottom: 4px;">
+          <div style="font-size: 0.78rem; color: var(--text-dim); margin-bottom: 4px;">
             <strong>${I18n.t('map.ticket')}</strong> #${c.complaintNumber}
           </div>
-          <div style="font-size: 0.78rem; color: #475569; margin-bottom: 4px;">
+          <div style="font-size: 0.78rem; color: var(--text-dim); margin-bottom: 4px;">
             <strong>${I18n.t('map.location')}</strong> ${locLabel}
           </div>
           <div style="display: flex; gap: 6px; align-items: center; margin: 6px 0; flex-wrap: wrap;">
             <span class="badge-severity ${priorityLabel}" style="font-size: 0.68rem;">${priorityText} ${I18n.t('track.prioritySuffix')}</span>
-            <span style="font-size: 0.68rem; background: #e0f2fe; color: #0369a1; padding: 2px 6px; border-radius: 4px; font-weight: 700;">${I18n.t('header.badgeAiAssisted')}</span>
+            <span class="map-ai-pill">${I18n.t('header.badgeAiAssisted')}</span>
           </div>
           <button type="button" class="btn-action-sm" onclick="App.trackComplaint('${c.complaintNumber}')" style="width: 100%; margin-top: 6px; justify-content: center;">
             <span>🔍</span> ${I18n.t('map.trackIncident')}

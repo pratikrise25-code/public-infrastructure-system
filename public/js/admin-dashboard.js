@@ -452,7 +452,7 @@ const AdminDashboard = {
               ` : ''}
 
               ${c.status === 'ASSIGNED' ? `
-                <button class="btn-action-sm" onclick="AdminDashboard.updateStatus(${c.id}, 'IN_PROGRESS')" style="color: var(--primary);">
+                <button class="btn-action-sm" onclick="AdminDashboard.updateStatus(${c.id}, 'IN_PROGRESS')" style="color: var(--primary-text);">
                   ${I18n.t('pipeline.btnStartWork')}
                 </button>
               ` : ''}

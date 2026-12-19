@@ -2,11 +2,15 @@ const path = require('path');
 const fs = require('fs');
 
 // Ensure database directory exists and is writable
-const DB_DIR = path.resolve(__dirname);
+const DEFAULT_DB_PATH = path.join(path.resolve(__dirname), 'infrastructure.db');
+const RAW_DB_PATH = (process.env.DB_PATH || '').trim();
+const DB_PATH = RAW_DB_PATH
+  ? (path.isAbsolute(RAW_DB_PATH) ? RAW_DB_PATH : path.resolve(__dirname, '..', RAW_DB_PATH))
+  : DEFAULT_DB_PATH;
+const DB_DIR = path.dirname(DB_PATH);
 if (!fs.existsSync(DB_DIR)) {
   fs.mkdirSync(DB_DIR, { recursive: true });
 }
-const DB_PATH = path.join(DB_DIR, 'infrastructure.db');
 
 let DatabaseSync;
 try {

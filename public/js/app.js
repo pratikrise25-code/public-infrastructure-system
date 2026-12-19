@@ -51,16 +51,17 @@ const App = {
   
   initTheme() {
     const saved = localStorage.getItem('nagardristi_theme');
-    if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-      document.body.classList.add('dark-mode');
-    } else {
-      document.body.classList.remove('dark-mode');
-    }
+    const isDark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.body.classList.toggle('dark-mode', isDark);
+    const toggleBtn = document.getElementById('theme-toggle-btn');
+    if (toggleBtn) toggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
   },
 
   toggleTheme() {
     const isDark = document.body.classList.toggle('dark-mode');
     localStorage.setItem('nagardristi_theme', isDark ? 'dark' : 'light');
+    const toggleBtn = document.getElementById('theme-toggle-btn');
+    if (toggleBtn) toggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
     const msg = isDark ? `🌙 ${I18n.t('session.darkActivated')}` : `☀️ ${I18n.t('session.lightActivated')}`;
     this.showToast(msg, 'info');
   },
@@ -602,7 +603,7 @@ const App = {
             </div>
           </div>
 
-          <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; background: rgba(0,0,0,0.25); padding: 8px 12px; border-radius: var(--radius-sm);">
+          <div class="complaint-desc-box">
             <strong>${I18n.t('myComplaints.descriptionPrefix')}</strong> ${c.description || I18n.translateAiExplanation(c.issue_type, '')}
           </div>
 
@@ -706,20 +707,20 @@ const App = {
         </div>
 
         <!-- Details Grid -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1rem 0;">
-          <div style="background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-            <div style="font-size: 0.72rem; color: var(--text-dim);">${I18n.t('table.location')}</div>
-            <div style="font-weight: 600; color: #fff; margin-top: 4px;">${I18n.translateLocationLabel(c.location_id, c.location_name || 'Civic Area', c.ward_district || 'District')}</div>
+        <div class="track-details-grid">
+          <div class="track-detail-box">
+            <div class="track-detail-label">${I18n.t('table.location')}</div>
+            <div class="track-detail-value">${I18n.translateLocationLabel(c.location_id, c.location_name || 'Civic Area', c.ward_district || 'District')}</div>
           </div>
 
-          <div style="background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-            <div style="font-size: 0.72rem; color: var(--text-dim);">${I18n.t('track.assignedCrew')}</div>
-            <div style="font-weight: 600; color: #fff; margin-top: 4px;">${c.team_name ? I18n.translateTeam(c.team_name) : I18n.t('track.notDispatched')}</div>
+          <div class="track-detail-box">
+            <div class="track-detail-label">${I18n.t('track.assignedCrew')}</div>
+            <div class="track-detail-value">${c.team_name ? I18n.translateTeam(c.team_name) : I18n.t('track.notDispatched')}</div>
           </div>
 
-          <div style="background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-            <div style="font-size: 0.72rem; color: var(--text-dim);">${I18n.t('track.scheduledDate')}</div>
-            <div style="font-weight: 600; color: #fff; margin-top: 4px;">${c.scheduled_date || I18n.t('track.standardQueue')}</div>
+          <div class="track-detail-box">
+            <div class="track-detail-label">${I18n.t('track.scheduledDate')}</div>
+            <div class="track-detail-value">${c.scheduled_date || I18n.t('track.standardQueue')}</div>
           </div>
         </div>
 
@@ -729,9 +730,9 @@ const App = {
             <h4 style="font-size: 0.95rem; color: var(--civic-dark); margin-bottom: 8px;">${I18n.t('track.inspectionImagery')}</h4>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;">
               ${c.images.map(img => `
-                <div style="background: #000; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--border-color);">
-                  <img src="${img.file_path}" alt="${img.image_type}" style="width: 100%; height: 180px; object-fit: cover;">
-                  <div style="padding: 8px; font-size: 0.75rem; color: var(--text-muted); display: flex; justify-content: space-between;">
+                <div class="track-image-card">
+                  <img src="${img.file_path}" alt="${img.image_type}" style="width: 100%; height: 180px; object-fit: cover; display: block;">
+                  <div style="padding: 8px 10px; font-size: 0.75rem; color: var(--text-muted); display: flex; justify-content: space-between;">
                     <span>${I18n.translateImageType(img.image_type)}</span>
                     <span>${App.formatDate(img.uploaded_at)}</span>
                   </div>

@@ -52,7 +52,7 @@
       <button type="button" class="btn-user-switch btn-admin-switch" id="btn-switch-admin" onclick="App.openOfficerLoginModal()">
         <span>🛡️</span> <span data-i18n="session.coordinatorLogin">NagarDristi AI Coordinator Login</span>
       </button>
-      <button type="button" class="btn-user-switch" id="btn-logout-officer" onclick="App.logoutOfficer()" style="display: none; background: #fef2f2; color: #dc2626; border-color: #fecaca;">
+      <button type="button" class="btn-user-switch btn-logout-danger" id="btn-logout-officer" onclick="App.logoutOfficer()" style="display: none;">
         <span>🚪</span> <span data-i18n="session.logoutCitizenMode">Logout (Citizen Mode)</span>
       </button>
       <button type="button" class="btn-user-switch" onclick="App.openRegisterModal()" style="border-style: dashed;">
@@ -142,22 +142,36 @@
          TAB 0: CITIZEN HOME PAGE
          ========================================================================= -->
     <section class="tab-pane active" id="home-tab" role="tabpanel">
-      <!-- Big Hero Section with Vertical Moving Slogan (Requirement 7) -->
+      <!-- Big Hero Window ("See the Problem. Report It. Fix It."): Horizontal on laptop/desktop, Vertical on mobile -->
       <div class="gov-hero-wrapper">
         <div class="citizen-hero-card">
-          <h2 class="hero-title" data-i18n="home.heroTitle">Report a Public Infrastructure Problem</h2>
-          <p class="hero-subtitle" data-i18n="home.heroSubtitle">
-            Found a pothole, broken streetlight, road crack, water leak, damaged drainage, or broken footpath?
-            Upload a photo to report it directly to public maintenance teams. We will track and resolve it.
-          </p>
+          <div class="hero-visual-panel" aria-hidden="true">
+            <div class="hero-visual-badge">
+              <span class="hero-visual-icon">🏛️</span>
+              <span class="hero-visual-caption">NagarDristi AI</span>
+            </div>
+            <div class="hero-visual-steps">
+              <div class="hero-mini-step"><span>📸</span> <span data-i18n="howItWorks.step1Title">1. Upload Photo &amp; Confirm</span></div>
+              <div class="hero-mini-step"><span>📍</span> <span data-i18n="howItWorks.step2Title">2. Pinpoint Location</span></div>
+              <div class="hero-mini-step"><span>✅</span> <span data-i18n="howItWorks.step3Title">3. Track to Resolution</span></div>
+            </div>
+          </div>
 
-          <!-- One Prominent Large REPORT AN ISSUE button -->
-          <button type="button" class="btn-hero-report" onclick="App.switchTab('detection-tab')">
-            <span>📸</span> <span data-i18n="home.heroBtn">REPORT AN ISSUE</span>
-          </button>
+          <div class="hero-content-panel">
+            <h2 class="hero-title" data-i18n="home.heroTitle">Report a Public Infrastructure Problem</h2>
+            <p class="hero-subtitle" data-i18n="home.heroSubtitle">
+              Found a pothole, broken streetlight, road crack, water leak, damaged drainage, or broken footpath?
+              Upload a photo to report it directly to public maintenance teams. We will track and resolve it.
+            </p>
+
+            <!-- One Prominent Large REPORT AN ISSUE button -->
+            <button type="button" class="btn-hero-report" onclick="App.switchTab('detection-tab')">
+              <span>📸</span> <span data-i18n="home.heroBtn">REPORT AN ISSUE</span>
+            </button>
+          </div>
         </div>
 
-        <!-- Subtle Vertical Scrolling Slogan on Right Side (Requirement 7) -->
+        <!-- Subtle Civic Slogan Strip ("See the Problem. Report It. Fix It.") -->
         <div class="gov-slogan-sidebar" title="NagarDristi AI Civic Slogan" data-i18n-title="home.sloganTitle">
           <div class="gov-slogan-track">
             <span class="gov-slogan-text" data-i18n="home.slogan">“See the Problem. Report It. Fix It.”</span>
@@ -289,13 +303,18 @@
             <div class="sample-images-bar" style="margin-top: 1rem;">
               <div class="sample-title" data-i18n="report.sampleTitle">Or click a sample photo to test instantly:</div>
               <div class="sample-chips">
-                <button type="button" class="sample-chip" data-sample="/assets/sample-pothole.jpg" data-name="sample-pothole.jpg"><span>🕳️</span> <span data-i18n="issue.pothole">Pothole</span></button>
-                <button type="button" class="sample-chip" data-sample="/assets/sample-roadcrack.jpg" data-name="sample-roadcrack.jpg"><span>⚡</span> <span data-i18n="issue.roadCrack">Road Crack</span></button>
-                <button type="button" class="sample-chip" data-sample="/assets/sample-streetlight.jpg" data-name="sample-streetlight.jpg"><span>💡</span> <span data-i18n="issue.brokenStreetlight">Broken Streetlight</span></button>
-                <button type="button" class="sample-chip" data-sample="/assets/sample-sidewalk.jpg" data-name="sample-sidewalk.jpg"><span>🚶</span> <span data-i18n="issue.damagedFootpath">Damaged Footpath</span></button>
-                <button type="button" class="sample-chip" data-sample="/assets/sample-waterleak.jpg" data-name="sample-waterleak.jpg"><span>💧</span> <span data-i18n="issue.waterLeakage">Water Leakage</span></button>
-                <button type="button" class="sample-chip" data-sample="/assets/sample-garbage.jpg" data-name="sample-garbage.jpg"><span>🗑️</span> <span data-i18n="issue.garbageWaste">Garbage/Waste</span></button>
-                <button type="button" class="sample-chip" data-sample="/assets/sample-building.jpg" data-name="sample-building.jpg"><span>🏢</span> <span data-i18n="issue.publicInfraShort">Public Infrastructure</span></button>
+                <button type="button" class="sample-chip" data-sample="/assets/aecs-layout-01-damaged-footpath.jpg" data-name="aecs-layout-01-damaged-footpath.jpg"><span>🚶</span> <span>AECS 1: Damaged Footpath</span></button>
+                <button type="button" class="sample-chip" data-sample="/assets/aecs-layout-02-water-pothole.jpg" data-name="aecs-layout-02-water-pothole.jpg"><span>🕳️</span> <span>AECS 2: Water Pothole</span></button>
+                <button type="button" class="sample-chip" data-sample="/assets/aecs-layout-03-deep-pothole.jpg" data-name="aecs-layout-03-deep-pothole.jpg"><span>🕳️</span> <span>AECS 3: Deep Pothole</span></button>
+                <button type="button" class="sample-chip" data-sample="/assets/aecs-layout-04-broken-streetlight.jpg" data-name="aecs-layout-04-broken-streetlight.jpg"><span>💡</span> <span>AECS 4: Broken Streetlight</span></button>
+                <button type="button" class="sample-chip" data-sample="/assets/aecs-layout-05-roadside-garbage.jpg" data-name="aecs-layout-05-roadside-garbage.jpg"><span>🗑️</span> <span>AECS 5: Garbage/Waste</span></button>
+                <button type="button" class="sample-chip" data-sample="/assets/aecs-layout-06-aggregate-pothole.jpg" data-name="aecs-layout-06-aggregate-pothole.jpg"><span>🕳️</span> <span>AECS 6: Road Pothole</span></button>
+                <button type="button" class="sample-chip" data-sample="/assets/aecs-layout-07-damaged-road.jpg" data-name="aecs-layout-07-damaged-road.jpg"><span>⚡</span> <span>AECS 7: Damaged Road</span></button>
+                <button type="button" class="sample-chip" data-sample="/assets/real-indian-infrastructure/drainage/india-unbuilt-open-drain-003.jpg" data-name="india-open-drain.jpg"><span>🚰</span> <span data-i18n="issue.damagedDrainage">Damaged Drainage</span></button>
+                <button type="button" class="sample-chip" data-sample="/assets/real-indian-infrastructure/water-leakage/karnataka-raichur-water-pipe-flow-001.jpg" data-name="karnataka-water-pipe-overflow.jpg"><span>💧</span> <span data-i18n="issue.waterLeakage">Water Leakage</span></button>
+                <button type="button" class="sample-chip" data-sample="/assets/real-indian-infrastructure/potholes/bengaluru-pothole-road-001.jpg" data-name="bengaluru-gravel-pothole.jpg"><span>🕳️</span> <span>Bengaluru Gravel Pothole</span></button>
+                <button type="button" class="sample-chip" data-sample="/assets/real-indian-infrastructure/footpaths/south-india-rubble-on-footpath-006.jpg" data-name="south-india-footpath-rubble.jpg"><span>🚶</span> <span>South India Footpath Rubble</span></button>
+                <button type="button" class="sample-chip" data-sample="/assets/real-indian-infrastructure/public-infrastructure/tamil-nadu-overloaded-electric-pole-002.jpg" data-name="india-overloaded-utility-pole.jpg"><span>⚡</span> <span data-i18n="issue.publicInfraShort">Utility Pole Wires</span></button>
               </div>
             </div>
 
@@ -327,7 +346,7 @@
             <div class="ai-detection-simple-box" id="ai-simple-result-box" style="display: none;">
               <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
                 <span class="ai-assisted-tag" data-i18n="report.aiTag">AI-Assisted Detection</span>
-                <span id="simple-confidence-badge" style="font-size: 0.85rem; font-weight: 700; color: var(--primary);">92% Confidence</span>
+                <span id="simple-confidence-badge" style="font-size: 0.85rem; font-weight: 700; color: var(--primary-text);">92% Confidence</span>
               </div>
 
               <!-- Plain Language Result Grid -->
@@ -423,7 +442,7 @@
                   <option value="6" data-i18n="loc.6">Peenya Industrial Access Road (Ward 22 - Industrial)</option>
                 </select>
               </div>
-              <button type="button" class="btn-action-sm" id="btn-use-gps" onclick="IssueDetection.useCurrentLocation()" style="white-space: nowrap; height: 44px; color: var(--primary); font-weight: 700;" data-i18n="report.useMyLocation">
+              <button type="button" class="btn-action-sm" id="btn-use-gps" onclick="IssueDetection.useCurrentLocation()" style="white-space: nowrap; height: 44px; color: var(--primary-text); font-weight: 700;" data-i18n="report.useMyLocation">
                 📍 Use My Current Location
               </button>
               <button type="button" class="btn-action-sm" id="btn-pick-map" onclick="IssueDetection.pickLocationOnMap()" style="white-space: nowrap; height: 44px; font-weight: 700;" data-i18n="report.pinOnMap">
@@ -556,7 +575,7 @@
         <div>
           <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--civic-dark);" data-i18n="myMap.title">My Personal Map</h2>
           <p style="font-size: 0.9rem; color: var(--text-dim);">
-            <span data-i18n="myMap.subtitlePrefix">Interactive map displaying only the infrastructure issues you have reported (</span><span id="my-map-reports-count" style="font-weight: 700; color: var(--primary);">0</span><span data-i18n="myMap.subtitleSuffix"> complaints).</span>
+            <span data-i18n="myMap.subtitlePrefix">Interactive map displaying only the infrastructure issues you have reported (</span><span id="my-map-reports-count" style="font-weight: 700; color: var(--primary-text);">0</span><span data-i18n="myMap.subtitleSuffix"> complaints).</span>
           </p>
         </div>
         <div>
@@ -606,7 +625,7 @@
             <div><strong data-i18n="profile.email">Email:</strong> <span id="profile-email">citizen@nagardrishti.gov</span></div>
             <div><strong data-i18n="profile.phone">Phone:</strong> <span id="profile-phone">+91 98765 00000</span></div>
             <div><strong data-i18n="profile.accountType">Account Type:</strong> <span id="profile-role">Registered Public Citizen</span></div>
-            <div><strong data-i18n="profile.totalReported">Total Complaints Reported:</strong> <span id="profile-count" style="font-weight: 800; color: var(--primary);">0</span></div>
+            <div><strong data-i18n="profile.totalReported">Total Complaints Reported:</strong> <span id="profile-count" style="font-weight: 800; color: var(--primary-text);">0</span></div>
           </div>
         </div>
       </div>
@@ -620,7 +639,7 @@
       <div class="card-header" style="border: none; padding: 0; margin-bottom: 1.5rem;">
         <div>
           <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--civic-dark);" data-i18n="admin.title">NagarDristi AI Coordinator Dashboard</h2>
-          <div style="font-size: 0.85rem; font-weight: 700; color: var(--primary); margin: 2px 0 4px;" data-i18n="admin.coordinatorName">NagarDristi AI Coordinator: Pratik Raj</div>
+          <div style="font-size: 0.85rem; font-weight: 700; color: var(--primary-text); margin: 2px 0 4px;" data-i18n="admin.coordinatorName">NagarDristi AI Coordinator: Pratik Raj</div>
           <p style="font-size: 0.9rem; color: var(--text-dim);" data-i18n="admin.subtitle">City-wide infrastructure health, defect queues, priority scoring, and crew dispatching.</p>
         </div>
       </div>
@@ -1005,7 +1024,7 @@
         </div>
         <div style="display: flex; flex-direction: column; gap: 8px;">
           <div><strong data-i18n="modal.contactHostsLabel">Hosts:</strong> <span data-i18n="modal.contactHostsVal">Pratik Raj &amp; Meghana</span></div>
-          <div><strong data-i18n="modal.contactEmailLabel">Email for Queries:</strong> <a href="mailto:pratikr.ise25@cmrit.ac.in" style="color: var(--primary); font-weight: 600; text-decoration: underline;">pratikr.ise25@cmrit.ac.in</a></div>
+          <div><strong data-i18n="modal.contactEmailLabel">Email for Queries:</strong> <a href="mailto:pratikr.ise25@cmrit.ac.in" style="color: var(--primary-text); font-weight: 600; text-decoration: underline;">pratikr.ise25@cmrit.ac.in</a></div>
           <div><strong data-i18n="modal.contactHqLabel">Headquarters:</strong> <span data-i18n="modal.contactHqVal">CMR Institute of Technology, AECS Layout, Brookefield, Bengaluru</span></div>
           <div><strong data-i18n="modal.contactHoursLabel">Working Hours:</strong> <span style="color: var(--success); font-weight: 700;" data-i18n="modal.contactHoursVal">Open 24/7</span></div>
         </div>
