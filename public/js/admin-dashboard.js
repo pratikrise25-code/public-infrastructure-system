@@ -241,6 +241,9 @@ const AdminDashboard = {
       App.closeModals();
       this.loadSummary();
       this.loadComplaintsTable();
+      if (window.HotspotMap && typeof window.HotspotMap.refreshAllMaps === 'function') {
+        window.HotspotMap.refreshAllMaps();
+      }
     } catch (err) {
       App.showToast(I18n.translateServerMessage(err.message), 'error');
     }
@@ -293,6 +296,9 @@ const AdminDashboard = {
       App.closeModals();
       this.loadSummary();
       this.loadComplaintsTable();
+      if (window.HotspotMap && typeof window.HotspotMap.refreshAllMaps === 'function') {
+        window.HotspotMap.refreshAllMaps();
+      }
     } catch (err) {
       App.showToast(I18n.translateServerMessage(err.message), 'error');
     }
@@ -350,6 +356,9 @@ const AdminDashboard = {
       App.closeModals();
       this.loadSummary();
       this.loadComplaintsTable();
+      if (window.HotspotMap && typeof window.HotspotMap.refreshAllMaps === 'function') {
+        window.HotspotMap.refreshAllMaps();
+      }
     } catch (err) {
       App.showToast(I18n.translateServerMessage(err.message), 'error');
     }
@@ -367,6 +376,9 @@ const AdminDashboard = {
         App.showToast(I18n.t('toast.statusUpdated', { status: I18n.translateStatus(status) }), 'success');
         this.loadSummary();
         this.loadComplaintsTable();
+        if (window.HotspotMap && typeof window.HotspotMap.refreshAllMaps === 'function') {
+          window.HotspotMap.refreshAllMaps();
+        }
       }
     } catch (err) {
       App.showToast(I18n.t('toast.statusFailed'), 'error');

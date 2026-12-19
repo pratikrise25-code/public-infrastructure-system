@@ -17,6 +17,7 @@ const {
 const { detectDuplicateComplaint, mergeComplaints } = require('./services/duplicate-detection-service');
 const {
   getNotificationConfigStatus,
+  sendCitizenRegistrationEmail,
   sendComplaintCreatedNotifications,
   sendComplaintStatusChangeNotifications
 } = require('./services/email-notification-service');
@@ -221,7 +222,7 @@ app.get('/api/auth/users', (req, res) => {
  * POST /api/auth/register
  * Citizen registration: starts with complaint count 0!
  */
-app.post(['/api/auth/register', '/api/auth/register-citizen'], (req, res) => {
+app.post(['/api/auth/register', '/api/auth/register-citizen'], async (req, res) => {
   try {
     const { name, email, phone, role } = req.body;
 
@@ -262,9 +263,18 @@ app.post(['/api/auth/register', '/api/auth/register-citizen'], (req, res) => {
 
     const newUser = db.prepare('SELECT id, name, email, role, phone, department FROM users WHERE id = ?').get(newUserId);
 
+    let notifications = null;
+    try {
+      notifications = await sendCitizenRegistrationEmail(newUser);
+    } catch (emailErr) {
+      console.error('Non-fatal email error during citizen registration:', emailErr.message);
+      notifications = { sent: false, error: emailErr.message };
+    }
+
     return res.status(201).json({
       success: true,
       message: 'Citizen registered successfully! Your complaint counter starts at 0.',
+      notifications,
       user: {
         ...newUser,
         complaintCount: 0
@@ -725,9 +735,16 @@ app.post('/api/complaints', async (req, res) => {
       }
     }
 
-    // Generate unique sequential complaint number
-    const countRow = db.prepare('SELECT COUNT(*) as count FROM complaints').get();
-    const complaintNumber = `CMP-${new Date().getFullYear()}-${String(countRow.count + 1).padStart(4, '0')}`;
+    // Generate strictly unique sequential complaint ticket number
+    const year = new Date().getFullYear();
+    const maxRow = db.prepare('SELECT COALESCE(MAX(id), 0) + 1 as nextSeq FROM complaints').get();
+    let seq = maxRow.nextSeq || 1;
+    let complaintNumber = `CMP-${year}-${String(seq).padStart(4, '0')}`;
+    const checkTicketStmt = db.prepare('SELECT 1 FROM complaints WHERE complaint_number = ?');
+    while (checkTicketStmt.get(complaintNumber)) {
+      seq++;
+      complaintNumber = `CMP-${year}-${String(seq).padStart(4, '0')}`;
+    }
 
     // Insert complaint
     const insertComplaintStmt = db.prepare(`

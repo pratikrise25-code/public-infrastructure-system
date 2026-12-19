@@ -732,7 +732,7 @@ body.dark-mode .lang-btn.active {
 
 .sample-chips {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
@@ -740,12 +740,24 @@ body.dark-mode .lang-btn.active {
   background: #ffffff;
   border: 1px solid var(--border-color);
   color: var(--text-muted);
-  font-size: 0.8rem;
+  font-size: 0.84rem;
   font-weight: 600;
-  padding: 5px 12px;
+  padding: 6px 12px;
   border-radius: var(--radius-sm);
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   transition: all var(--transition-normal);
+}
+
+.sample-chip-thumb {
+  width: 28px;
+  height: 28px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+  flex-shrink: 0;
 }
 
 .sample-chip:hover, .sample-chip.active {
@@ -1583,6 +1595,7 @@ body.dark-mode .lang-btn.active {
 
 /* 1. Dark Mode System (Cohesive Charcoal / Slate Civic Theme) */
 body.dark-mode {
+  color-scheme: dark;
   --bg-body: #0f172a;
   --bg-surface: #1e293b;
   --bg-subtle: #263348;
@@ -2134,4 +2147,141 @@ body.dark-mode .badge-govt-ref {
   background: rgba(37, 99, 235, 0.2);
   color: #93c5fd;
   border-color: rgba(37, 99, 235, 0.4);
+}
+
+/* 10. Hotspot Map Filters, Legend, Loading & Responsive Map */
+.map-filter-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin-bottom: 0.85rem;
+}
+
+.map-filter-toolbar .complaints-filter-select {
+  min-width: 150px;
+  flex: 1;
+}
+
+.map-legend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+  margin-bottom: 1rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.map-legend-title {
+  font-weight: 700;
+  color: var(--civic-dark);
+}
+
+.map-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.map-legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.25);
+  display: inline-block;
+}
+
+.map-legend-dot.critical { background: #dc2626; }
+.map-legend-dot.high { background: #ea580c; }
+.map-legend-dot.medium { background: #2563eb; }
+.map-legend-dot.low { background: #16a34a; }
+
+.map-legend-ring {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px dashed #ea580c;
+  background: rgba(234, 88, 12, 0.15);
+  display: inline-block;
+}
+
+.map-loading-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--primary-light);
+  border: 1px solid var(--border-color);
+  color: var(--primary-text);
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 0.85rem;
+}
+
+.map-empty-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  color: var(--text-main);
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 0.85rem;
+}
+
+.map-card-shell {
+  padding: 0;
+  overflow: hidden;
+}
+
+.civic-leaflet-map {
+  height: 540px;
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .civic-leaflet-map {
+    height: 360px;
+  }
+  .map-filter-toolbar .complaints-filter-select {
+    min-width: 100%;
+  }
+}
+
+body.dark-mode .map-filter-toolbar {
+  background: var(--bg-surface);
+  border-color: var(--border-color);
+}
+
+body.dark-mode .map-legend-bar {
+  background: var(--bg-input);
+  border-color: var(--border-color);
+  color: var(--text-muted);
+}
+
+body.dark-mode .map-loading-bar {
+  background: rgba(37, 99, 235, 0.18);
+  border-color: rgba(96, 165, 250, 0.35);
+  color: #93c5fd;
+}
+
+body.dark-mode .map-empty-banner {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.4);
+  color: #fde68a;
 }

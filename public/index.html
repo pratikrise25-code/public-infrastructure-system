@@ -303,18 +303,30 @@
             <div class="sample-images-bar" style="margin-top: 1rem;">
               <div class="sample-title" data-i18n="report.sampleTitle">Or click a sample photo to test instantly:</div>
               <div class="sample-chips">
-                <button type="button" class="sample-chip" data-sample="/assets/aecs-layout-01-damaged-footpath.jpg" data-name="aecs-layout-01-damaged-footpath.jpg"><span>🚶</span> <span>AECS 1: Damaged Footpath</span></button>
-                <button type="button" class="sample-chip" data-sample="/assets/aecs-layout-02-water-pothole.jpg" data-name="aecs-layout-02-water-pothole.jpg"><span>🕳️</span> <span>AECS 2: Water Pothole</span></button>
-                <button type="button" class="sample-chip" data-sample="/assets/aecs-layout-03-deep-pothole.jpg" data-name="aecs-layout-03-deep-pothole.jpg"><span>🕳️</span> <span>AECS 3: Deep Pothole</span></button>
-                <button type="button" class="sample-chip" data-sample="/assets/aecs-layout-04-broken-streetlight.jpg" data-name="aecs-layout-04-broken-streetlight.jpg"><span>💡</span> <span>AECS 4: Broken Streetlight</span></button>
-                <button type="button" class="sample-chip" data-sample="/assets/aecs-layout-05-roadside-garbage.jpg" data-name="aecs-layout-05-roadside-garbage.jpg"><span>🗑️</span> <span>AECS 5: Garbage/Waste</span></button>
-                <button type="button" class="sample-chip" data-sample="/assets/aecs-layout-06-aggregate-pothole.jpg" data-name="aecs-layout-06-aggregate-pothole.jpg"><span>🕳️</span> <span>AECS 6: Road Pothole</span></button>
-                <button type="button" class="sample-chip" data-sample="/assets/aecs-layout-07-damaged-road.jpg" data-name="aecs-layout-07-damaged-road.jpg"><span>⚡</span> <span>AECS 7: Damaged Road</span></button>
-                <button type="button" class="sample-chip" data-sample="/assets/real-indian-infrastructure/drainage/india-unbuilt-open-drain-003.jpg" data-name="india-open-drain.jpg"><span>🚰</span> <span data-i18n="issue.damagedDrainage">Damaged Drainage</span></button>
-                <button type="button" class="sample-chip" data-sample="/assets/real-indian-infrastructure/water-leakage/karnataka-raichur-water-pipe-flow-001.jpg" data-name="karnataka-water-pipe-overflow.jpg"><span>💧</span> <span data-i18n="issue.waterLeakage">Water Leakage</span></button>
-                <button type="button" class="sample-chip" data-sample="/assets/real-indian-infrastructure/potholes/bengaluru-pothole-road-001.jpg" data-name="bengaluru-gravel-pothole.jpg"><span>🕳️</span> <span>Bengaluru Gravel Pothole</span></button>
-                <button type="button" class="sample-chip" data-sample="/assets/real-indian-infrastructure/footpaths/south-india-rubble-on-footpath-006.jpg" data-name="south-india-footpath-rubble.jpg"><span>🚶</span> <span>South India Footpath Rubble</span></button>
-                <button type="button" class="sample-chip" data-sample="/assets/real-indian-infrastructure/public-infrastructure/tamil-nadu-overloaded-electric-pole-002.jpg" data-name="india-overloaded-utility-pole.jpg"><span>⚡</span> <span data-i18n="issue.publicInfraShort">Utility Pole Wires</span></button>
+                <button type="button" class="sample-chip" data-sample="/assets/sample-roadcrack.jpg" data-name="Road Damage">
+                  <img class="sample-chip-thumb" src="/assets/sample-roadcrack.jpg" alt="Road Damage" loading="lazy">
+                  <span data-i18n="sample.roadDamage">Road Damage</span>
+                </button>
+                <button type="button" class="sample-chip" data-sample="/assets/sample-pothole.jpg" data-name="Pothole">
+                  <img class="sample-chip-thumb" src="/assets/sample-pothole.jpg" alt="Pothole" loading="lazy">
+                  <span data-i18n="sample.pothole">Pothole</span>
+                </button>
+                <button type="button" class="sample-chip" data-sample="/assets/sample-garbage.jpg" data-name="Garbage">
+                  <img class="sample-chip-thumb" src="/assets/sample-garbage.jpg" alt="Garbage" loading="lazy">
+                  <span data-i18n="sample.garbage">Garbage</span>
+                </button>
+                <button type="button" class="sample-chip" data-sample="/assets/sample-streetlight.jpg" data-name="Broken Streetlight">
+                  <img class="sample-chip-thumb" src="/assets/sample-streetlight.jpg" alt="Broken Streetlight" loading="lazy">
+                  <span data-i18n="sample.brokenStreetlight">Broken Streetlight</span>
+                </button>
+                <button type="button" class="sample-chip" data-sample="/assets/sample-waterleak.jpg" data-name="Water Leakage">
+                  <img class="sample-chip-thumb" src="/assets/sample-waterleak.jpg" alt="Water Leakage" loading="lazy">
+                  <span data-i18n="sample.waterLeakage">Water Leakage</span>
+                </button>
+                <button type="button" class="sample-chip" data-sample="/assets/sample-sidewalk.jpg" data-name="Damaged Footpath">
+                  <img class="sample-chip-thumb" src="/assets/sample-sidewalk.jpg" alt="Damaged Footpath" loading="lazy">
+                  <span data-i18n="sample.damagedFootpath">Damaged Footpath</span>
+                </button>
               </div>
             </div>
 
@@ -571,22 +583,77 @@
          TAB 3: MY MAP (CITIZEN ONLY MAP VIEW)
          ========================================================================= -->
     <section class="tab-pane" id="my-map-tab" role="tabpanel">
-      <div class="card-header" style="border: none; padding: 0; margin-bottom: 1.5rem;">
+      <div class="card-header" style="border: none; padding: 0; margin-bottom: 1rem; flex-wrap: wrap; gap: 12px;">
         <div>
           <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--civic-dark);" data-i18n="myMap.title">My Personal Map</h2>
           <p style="font-size: 0.9rem; color: var(--text-dim);">
             <span data-i18n="myMap.subtitlePrefix">Interactive map displaying only the infrastructure issues you have reported (</span><span id="my-map-reports-count" style="font-weight: 700; color: var(--primary-text);">0</span><span data-i18n="myMap.subtitleSuffix"> complaints).</span>
           </p>
         </div>
-        <div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn-action-sm active" id="btn-toggle-my-map-hotspots" onclick="HotspotMap.toggleCitizenHotspotOverlay()">
+            <span>🔥</span> <span data-i18n="myMap.hideHotspots">Hide Hotspot Clusters</span>
+          </button>
           <button class="action-btn-primary" onclick="App.switchTab('detection-tab')" style="font-size: 0.9rem; padding: 8px 16px;">
             <span>➕</span> <span data-i18n="myComplaints.reportNew">Report New Issue</span>
           </button>
         </div>
       </div>
 
-      <div class="card" style="padding: 0; overflow: hidden;">
-        <div id="my-citizen-map" style="height: 540px; width: 100%;"></div>
+      <!-- Map Filters for Citizen My Map -->
+      <div class="map-filter-toolbar">
+        <select class="complaints-filter-select" id="my-map-issue-filter" onchange="HotspotMap.applyCitizenFilters()">
+          <option value="ALL" data-i18n="pipeline.allIssueTypes">All Issue Types</option>
+          <option value="Pothole" data-i18n="issue.pothole">Pothole</option>
+          <option value="Road crack" data-i18n="issue.roadCrack">Road crack</option>
+          <option value="Broken streetlight" data-i18n="issue.brokenStreetlight">Broken streetlight</option>
+          <option value="Damaged footpath" data-i18n="issue.damagedFootpath">Damaged footpath</option>
+          <option value="Garbage/waste" data-i18n="issue.garbageWaste">Garbage/waste</option>
+          <option value="Water leakage" data-i18n="issue.waterLeakage">Water leakage</option>
+          <option value="Damaged drainage" data-i18n="issue.damagedDrainage">Damaged drainage</option>
+          <option value="Broken public infrastructure" data-i18n="issue.brokenPublicInfra">Broken public infrastructure</option>
+          <option value="Damaged road sign" data-i18n="issue.damagedRoadSign">Damaged road sign</option>
+        </select>
+        <select class="complaints-filter-select" id="my-map-priority-filter" onchange="HotspotMap.applyCitizenFilters()">
+          <option value="ALL" data-i18n="myComplaints.allPriorities">All Priorities</option>
+          <option value="CRITICAL" data-i18n="priority.CRITICAL">Critical</option>
+          <option value="HIGH" data-i18n="priority.HIGH">High</option>
+          <option value="MEDIUM" data-i18n="priority.MEDIUM">Medium</option>
+          <option value="LOW" data-i18n="priority.LOW">Low</option>
+        </select>
+        <select class="complaints-filter-select" id="my-map-status-filter" onchange="HotspotMap.applyCitizenFilters()">
+          <option value="ALL" data-i18n="myComplaints.allStatuses">All Statuses</option>
+          <option value="REPORTED" data-i18n="status.REPORTED">Reported</option>
+          <option value="ASSIGNED" data-i18n="status.ASSIGNED">Assigned</option>
+          <option value="IN_PROGRESS" data-i18n="status.IN_PROGRESS">In Progress</option>
+          <option value="COMPLETED" data-i18n="status.COMPLETED">Completed</option>
+        </select>
+        <input type="date" class="complaints-filter-select" id="my-map-date-filter" onchange="HotspotMap.applyCitizenFilters()" aria-label="Filter by date">
+        <button type="button" class="btn-action-sm" onclick="HotspotMap.resetCitizenFilters()" data-i18n="map.resetFilters">Reset Filters</button>
+      </div>
+
+      <!-- Priority Color Legend -->
+      <div class="map-legend-bar">
+        <span class="map-legend-title" data-i18n="map.legendTitle">Priority Legend:</span>
+        <span class="map-legend-item"><span class="map-legend-dot critical"></span> <span data-i18n="priority.CRITICAL">Critical</span></span>
+        <span class="map-legend-item"><span class="map-legend-dot high"></span> <span data-i18n="priority.HIGH">High</span></span>
+        <span class="map-legend-item"><span class="map-legend-dot medium"></span> <span data-i18n="priority.MEDIUM">Medium</span></span>
+        <span class="map-legend-item"><span class="map-legend-dot low"></span> <span data-i18n="priority.LOW">Low</span></span>
+        <span class="map-legend-item"><span class="map-legend-ring"></span> <span data-i18n="map.hotspotClusterLegend">Hotspot Cluster</span></span>
+      </div>
+
+      <div id="my-map-loading" class="map-loading-bar" style="display: none;">
+        <div class="analyzing-spinner" style="width: 18px; height: 18px; border-width: 2px;"></div>
+        <span data-i18n="map.loading">Loading map complaints and hotspot markers...</span>
+      </div>
+
+      <div id="my-map-empty-banner" class="map-empty-banner" style="display: none;">
+        <span>🗺️</span>
+        <span data-i18n="map.emptyMyMap">No reported complaints match the current view. Report an issue to see it pinned here.</span>
+      </div>
+
+      <div class="card map-card-shell">
+        <div id="my-citizen-map" class="civic-leaflet-map"></div>
       </div>
     </section>
 
@@ -729,15 +796,70 @@
 
     <!-- AI Hotspot Map Tab -->
     <section class="tab-pane" id="city-map-tab" role="tabpanel">
-      <div class="card-header" style="border: none; padding: 0; margin-bottom: 1.5rem;">
+      <div class="card-header" style="border: none; padding: 0; margin-bottom: 1rem; flex-wrap: wrap; gap: 12px;">
         <div>
           <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--civic-dark);" data-i18n="cityMap.title">City Infrastructure Hotspot Map</h2>
           <p style="font-size: 0.9rem; color: var(--text-dim);" data-i18n="cityMap.subtitle">Geographic density analysis and predictive maintenance clusters.</p>
         </div>
+        <div class="map-counter-summary">
+          <span id="city-map-visible-count" style="font-size: 0.85rem; font-weight: 700; color: var(--primary-text);"></span>
+        </div>
       </div>
 
-      <div class="card" style="padding: 0; overflow: hidden;">
-        <div id="city-hotspot-map" style="height: 540px; width: 100%;"></div>
+      <!-- Hotspot Map Filters: Issue Type, Priority, Status, Date -->
+      <div class="map-filter-toolbar">
+        <select class="complaints-filter-select" id="city-map-issue-filter" onchange="HotspotMap.applyCityFilters()">
+          <option value="ALL" data-i18n="pipeline.allIssueTypes">All Issue Types</option>
+          <option value="Pothole" data-i18n="issue.pothole">Pothole</option>
+          <option value="Road crack" data-i18n="issue.roadCrack">Road crack</option>
+          <option value="Broken streetlight" data-i18n="issue.brokenStreetlight">Broken streetlight</option>
+          <option value="Damaged footpath" data-i18n="issue.damagedFootpath">Damaged footpath</option>
+          <option value="Garbage/waste" data-i18n="issue.garbageWaste">Garbage/waste</option>
+          <option value="Water leakage" data-i18n="issue.waterLeakage">Water leakage</option>
+          <option value="Damaged drainage" data-i18n="issue.damagedDrainage">Damaged drainage</option>
+          <option value="Broken public infrastructure" data-i18n="issue.brokenPublicInfra">Broken public infrastructure</option>
+          <option value="Damaged road sign" data-i18n="issue.damagedRoadSign">Damaged road sign</option>
+        </select>
+        <select class="complaints-filter-select" id="city-map-priority-filter" onchange="HotspotMap.applyCityFilters()">
+          <option value="ALL" data-i18n="myComplaints.allPriorities">All Priorities</option>
+          <option value="CRITICAL" data-i18n="priority.CRITICAL">Critical</option>
+          <option value="HIGH" data-i18n="priority.HIGH">High</option>
+          <option value="MEDIUM" data-i18n="priority.MEDIUM">Medium</option>
+          <option value="LOW" data-i18n="priority.LOW">Low</option>
+        </select>
+        <select class="complaints-filter-select" id="city-map-status-filter" onchange="HotspotMap.applyCityFilters()">
+          <option value="ALL" data-i18n="myComplaints.allStatuses">All Statuses</option>
+          <option value="REPORTED" data-i18n="status.REPORTED">Reported</option>
+          <option value="ASSIGNED" data-i18n="status.ASSIGNED">Assigned</option>
+          <option value="IN_PROGRESS" data-i18n="status.IN_PROGRESS">In Progress</option>
+          <option value="COMPLETED" data-i18n="status.COMPLETED">Completed</option>
+        </select>
+        <input type="date" class="complaints-filter-select" id="city-map-date-filter" onchange="HotspotMap.applyCityFilters()" aria-label="Filter by date">
+        <button type="button" class="btn-action-sm" onclick="HotspotMap.resetCityFilters()" data-i18n="map.resetFilters">Reset Filters</button>
+      </div>
+
+      <!-- Clear Priority Legend -->
+      <div class="map-legend-bar">
+        <span class="map-legend-title" data-i18n="map.legendTitle">Priority Legend:</span>
+        <span class="map-legend-item"><span class="map-legend-dot critical"></span> <span data-i18n="priority.CRITICAL">Critical</span></span>
+        <span class="map-legend-item"><span class="map-legend-dot high"></span> <span data-i18n="priority.HIGH">High</span></span>
+        <span class="map-legend-item"><span class="map-legend-dot medium"></span> <span data-i18n="priority.MEDIUM">Medium</span></span>
+        <span class="map-legend-item"><span class="map-legend-dot low"></span> <span data-i18n="priority.LOW">Low</span></span>
+        <span class="map-legend-item"><span class="map-legend-ring"></span> <span data-i18n="map.hotspotClusterLegend">Hotspot Cluster</span></span>
+      </div>
+
+      <div id="city-map-loading" class="map-loading-bar" style="display: none;">
+        <div class="analyzing-spinner" style="width: 18px; height: 18px; border-width: 2px;"></div>
+        <span data-i18n="map.loading">Loading map complaints and hotspot markers...</span>
+      </div>
+
+      <div id="city-map-empty-banner" class="map-empty-banner" style="display: none;">
+        <span>🗺️</span>
+        <span data-i18n="map.emptyCity">No complaints match the selected map filters.</span>
+      </div>
+
+      <div class="card map-card-shell">
+        <div id="city-hotspot-map" class="civic-leaflet-map"></div>
       </div>
     </section>
 

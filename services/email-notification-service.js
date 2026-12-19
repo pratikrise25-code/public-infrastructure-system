@@ -469,6 +469,47 @@ async function sendComplaintStatusChangeNotifications({ complaint, previousStatu
   };
 }
 
+async function sendCitizenRegistrationEmail(user, env = process.env) {
+  const cfg = resolveProviderConfig(env);
+  const name = user?.name || 'Public Citizen';
+  const email = user?.email || '';
+  const phone = user?.phone || 'Not provided';
+
+  const rows = [
+    ['Account Name', name],
+    ['Registered Email', isDeliverableEmail(email) ? email : 'Not provided'],
+    ['Phone Number', phone],
+    ['Account Role', 'Registered Citizen'],
+    ['Portal Access', cfg.publicUrl]
+  ];
+
+  const citizenResult = await sendEmailSafely({
+    toEmail: email,
+    toName: name,
+    subject: '[NagarDristi AI] Citizen Account Registered Successfully',
+    html: buildCivicEmailShell(
+      'Welcome to NagarDristi AI',
+      `Hello ${name}, your Citizen Account on NagarDristi AI has been registered successfully. You can now report public infrastructure issues, receive complaint ticket confirmations, and track repairs.`,
+      rows,
+      cfg.publicUrl,
+      'This confirmation was sent automatically by NagarDristi AI — Public Infrastructure Asset Monitoring & Maintenance.'
+    ),
+    text: buildTextSummary(
+      'Citizen Account Registration Confirmation',
+      `Hello ${name}, your Citizen Account on NagarDristi AI has been registered successfully.`,
+      rows,
+      cfg.publicUrl
+    )
+  }, env);
+
+  return {
+    configured: cfg.configured,
+    provider: cfg.provider,
+    missingVars: cfg.missingVars,
+    citizen: citizenResult
+  };
+}
+
 module.exports = {
   DEFAULT_COORDINATOR_EMAIL,
   escapeHtml,
@@ -476,6 +517,7 @@ module.exports = {
   resolveProviderConfig,
   getNotificationConfigStatus,
   sendEmailSafely,
+  sendCitizenRegistrationEmail,
   sendComplaintCreatedNotifications,
   sendComplaintStatusChangeNotifications,
   setCustomTransport

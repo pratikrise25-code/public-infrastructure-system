@@ -820,6 +820,10 @@ const IssueDetection = {
         this.currentImageUrl = null;
         this.clearPreviousAiState();
 
+        if (window.HotspotMap && typeof window.HotspotMap.refreshAllMaps === 'function') {
+          window.HotspotMap.refreshAllMaps();
+        }
+
         setTimeout(() => {
           App.switchTab('my-complaints-tab');
         }, 1200);

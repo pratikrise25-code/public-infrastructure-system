@@ -94,6 +94,18 @@ async function run() {
       return { messageId: `mock-${sentEmails.length}` };
     });
 
+    // 2a. Citizen account registration sends welcome confirmation email
+    const regRes = await requestJson(server, 'POST', '/api/auth/register', {
+      name: 'Meera Nair',
+      email: 'meera.nair@example.com',
+      phone: '+91 99000 12345'
+    });
+    assert.strictEqual(regRes.status, 201);
+    assert.strictEqual(regRes.body.notifications.citizen.sent, true);
+    assert(sentEmails.some((m) => m.to === 'meera.nair@example.com' && m.subject.includes('Registered')));
+    console.log('  ✔ Citizen registration sends confirmation email');
+    sentEmails.length = 0;
+
     const beforeCount = db.prepare('SELECT COUNT(*) as c FROM complaints').get().c;
     const cfgComplaint = await requestJson(server, 'POST', '/api/complaints', {
       userId: 4,
